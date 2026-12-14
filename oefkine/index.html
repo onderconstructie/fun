@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefkine</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Een oefenapp voor de smartphone met zeven oefeningen voor thuis. Elke oefening heeft een bewegend, neutraal getekend figuurtje, genummerde stappen, sets en herhalingen, en een teller en timer. Een uitklapbaar dashboard toont de evolutie per week, een kalender, reeksen van dagen op rij, hiaten en een overzicht van de laatste veertien dagen. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Plan: zwart scorebord. Eén felle kleur (roze) betekent altijd: gedaan of in beweging. Smalle, zware cijfers; één kolom voor de duim. */
+:root{color-scheme:dark;--bg:#000;--stage:#131316;--panel2:#1F1F25;--ink:#FFFFFF;--muted:#ABABB6;--line:#2F2F38;--pink:#FF1F8F;--pink2:#A3155C;--on-pink:#000;--fig:#F3F3F6;--far:#666672;
+--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+::selection{background:var(--pink);color:var(--on-pink)}
+body{-webkit-font-smoothing:antialiased;margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 110px}
+.primary{display:block;width:100%;border:0;border-radius:14px;background:var(--pink);color:var(--on-pink);font:900 24px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;padding:16px;min-height:58px}
+.eyebrow{font:700 13px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.head b{font:900 22px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.head b i{color:var(--pink);font-style:normal}
+#home{padding-bottom:40px}
+.strip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--stage);border:0;border-radius:18px;padding:10px 14px;margin-top:14px;min-height:64px}
+.strip .n{font:900 50px/.85 var(--display);color:var(--pink);font-variant-numeric:tabular-nums}
+.strip .t b{display:block;font:900 20px/1 var(--display);text-transform:uppercase}
+.strip .t small{display:block;color:var(--muted);font-size:14.5px;margin-top:3px}
+.strip .r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mini{display:flex;gap:4px}
+.mini i{width:11px;height:11px;border-radius:50%;display:block;background:var(--line)}
+.mini .m-full{background:var(--pink)}.mini .m-part{background:var(--pink2)}.mini .m-miss{background:none;border:1.5px dashed var(--far)}.mini .m-open{background:none;border:1.5px solid var(--far)}
+.day{aspect-ratio:1;width:100%;max-width:46px;margin:0 auto;border-radius:50%;display:grid;place-items:center;position:relative;border:0;background:none;padding:0;font:900 19px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.day span{position:relative}
+.day.full{background:var(--pink);color:var(--on-pink)}
+.day.part{background:conic-gradient(var(--pink) calc(var(--f)*1%),var(--line) 0)}
+.day.part::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--bg)}
+.day.miss{border:1.5px dashed var(--far);color:var(--muted)}
+.day.open{border:1.5px solid var(--far)}
+.day.off{color:#5A5A64}
+.day.alt::after{content:"";position:absolute;bottom:-7px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ink)}
+.day.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.group{margin-top:26px;display:flex;flex-direction:column}
+.group>h2{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--pink)}
+.group>h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{display:grid;grid-template-columns:1fr 52px;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.card.done .go{opacity:.45}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.go{display:grid;grid-template-columns:116px 1fr;gap:14px;align-items:center;text-align:left;background:none;border:0;padding:0;min-width:0}
+.go>span{min-width:0}.card b{overflow-wrap:break-word;hyphens:auto}
+.card small.d{color:var(--ink);font-weight:700;font-size:16px}
+.card svg{width:116px;height:82px;display:block;background:var(--stage);border-radius:14px}
+.card b{display:block;font:900 24px/1.02 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.card small{display:block;color:var(--muted);font-size:14.5px;line-height:1.35;margin-top:3px}
+.card small.due{color:var(--pink);font-weight:700}
+.tick{width:52px;height:52px;border-radius:50%;border:2px solid var(--far);background:none;display:grid;place-items:center;font-weight:700;font-size:22px;color:var(--far);padding:0}
+.tick.on{background:var(--pink);border-color:var(--pink);color:var(--on-pink);animation:pop .25s ease-out}
+.foot{margin-top:26px;color:var(--muted);font-size:14.5px}
+</style>
+<div class="wrap" id="home">
+  <div class="head"><b>Oefkine<i>.</i></b><span class="eyebrow" id="datum"></span></div>
+  <button class="strip" id="strip" aria-expanded="false" aria-controls="prog">
+    <b class="n" id="sNum">0</b>
+    <span class="t"><b id="sTxt">dagen op rij</b><small id="sSub"></small></span>
+    <span class="r"><span class="mini" id="mini"></span><span class="eyebrow" id="chev">Dashboard ▾</span></span>
+  </button>
+<style>
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tile{background:var(--stage);border:0;border-radius:16px;padding:14px}
+.tile b{display:block;font:900 56px/.9 var(--display);font-variant-numeric:tabular-nums}
+.tile.hot b{color:var(--pink)}
+.tile span{display:block;color:var(--muted);font-size:14.5px;line-height:1.3;margin-top:6px}
+.sec{margin-top:30px}
+.sec>h2{font-size:26px;margin-bottom:12px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calhead h2{font-size:26px}
+.calhead button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--stage);font-weight:700;font-size:20px}
+.calhead button:disabled{opacity:.3}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:12px 6px;text-align:center}
+.cal small{color:var(--muted);font-size:13px;text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;color:var(--muted);font-size:14px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:16px;height:16px;border-radius:50%;display:block}
+.dagpaneel{background:var(--stage);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:18px}
+.dagpaneel h3{font-size:22px;margin-bottom:8px}
+.dagrij{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.dagrij button{flex:none;min-width:118px;min-height:42px;border-radius:999px;border:1.5px solid var(--far);background:none;font-weight:700;font-size:15px}
+.dagrij button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
+.matrix{display:grid;grid-template-columns:108px repeat(14,1fr);gap:3px;align-items:center}
+.matrix em{font-style:normal;font-size:13.5px;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
+.matrix small{font-size:10.5px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.matrix i{aspect-ratio:1;border-radius:4px;display:block}
+.c-done{background:var(--pink)}.c-part{background:var(--pink2)}.c-miss{border:1.5px dashed var(--far)}.c-open{border:1.5px solid var(--far)}
+.c-rest{background:linear-gradient(var(--far),var(--far)) center/55% 2px no-repeat}
+.gaps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gaps li{display:flex;gap:12px;align-items:baseline;background:var(--stage);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.gaps b{font:900 26px/1 var(--display);min-width:92px}
+.gaps span{color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--stage);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:12px}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;font:900 20px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+#prog{border-bottom:1px solid var(--line);padding-bottom:26px}
+.cap{color:var(--muted);font-size:14.5px;line-height:1.4;margin:10px 0 0}
+.weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:150px}
+.weeks div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.weeks b{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums}
+.weeks i{display:block;width:100%;background:var(--far);border-radius:6px 6px 2px 2px}
+.weeks .now i{background:var(--pink)}.weeks .now b{color:var(--pink)}
+.weeks small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.days30{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;height:58px;align-items:end;margin-top:22px}
+.days30 i{display:block;border-radius:2px}.days30 .f{background:var(--pink)}.days30 .p{background:var(--pink2)}.days30 .z{background:var(--far)}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+</style>
+  <div id="prog" hidden>
+    <div class="seg"><button id="segDash">Dashboard</button><button id="segCal">Kalender</button></div>
+    <div id="paneDash">
+      <div class="tiles" id="tiles"></div>
+      <section class="sec"><h2>Evolutie</h2>
+        <div class="weeks" id="weeks"></div>
+        <p class="cap">Volledige dagen per week, van maandag tot zondag, op 7. <span id="trend"></span></p>
+        <div class="days30" id="days30"></div><div class="axis"><span id="d30a"></span><span>vandaag</span></div>
+        <p class="cap">Dagelijkse oefeningen per dag, van 0 tot 4, in de laatste 30 dagen.</p>
+      </section>
+      <section class="sec"><h2>Laatste 14 dagen</h2><div class="matrix" id="matrix"></div>
+        <div class="legend"><span><i class="c-done" style="border-radius:4px"></i>gedaan</span><span><i class="c-miss" style="border-radius:4px"></i>niet gedaan</span><span><i class="c-rest" style="border-radius:4px"></i>rustdag</span></div>
+      </section>
+      <section class="sec"><h2>Hiaten</h2><ul class="gaps" id="gaps"></ul></section>
+    </div>
+    <div id="paneCal">
+      <div class="calhead" style="margin-top:18px"><button id="mPrev" aria-label="Vorige maand">&lsaquo;</button><h2 id="mNaam"></h2><button id="mNext" aria-label="Volgende maand">&rsaquo;</button></div>
+      <div class="cal" id="cal"></div>
+      <div class="legend">
+        <span><i style="background:var(--pink)"></i>volledig</span>
+        <span><i style="background:conic-gradient(var(--pink) 50%,var(--line) 0)"></i>deels</span>
+        <span><i style="border:1.5px dashed var(--far)"></i>gemist</span>
+        <span><i style="width:6px;height:6px;background:var(--ink)"></i>oefening om de dag gedaan</span>
+      </div>
+      <div class="dagpaneel" id="dagpaneel"></div>
+    </div>
+    <p class="cap" style="margin-top:22px">Een dag telt als volledig wanneer de vier dagelijkse oefeningen gedaan zijn. De oefeningen om de dag hebben een rustdag na elke dag waarop je ze deed.</p>
+  </div>
+  <div id="groepen"></div>
+  <p class="foot"><span class="sync">Gegevens laden.</span></p>
+</div>
+
+<style>
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nav button{background:none;border:0;padding:10px 4px;color:var(--pink);font-weight:700;min-height:44px}
+.nav span{color:var(--muted);font-variant-numeric:tabular-nums}
+#ex h1{font-size:clamp(30px,10vw,40px);margin-top:6px;overflow-wrap:break-word;hyphens:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.dose{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:0 0 14px}
+.dose div{background:var(--pink);color:var(--on-pink);border-radius:14px;padding:12px 6px 9px;text-align:center}
+.dose b{display:block;font:900 50px/.85 var(--display);font-variant-numeric:tabular-nums}
+.dose span{display:block;font-size:13.5px;font-weight:700;line-height:1.2;margin-top:6px}
+.chips span{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:700}
+.chips span:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.figure{background:var(--stage);border:0;border-radius:20px;padding:10px 10px 12px}
+.figure svg{display:block;width:100%;height:auto}
+svg text{font:700 11px var(--body);fill:var(--muted)}
+#flabel{min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17.5px;line-height:1.3;padding:6px}
+.ctrl{display:flex;gap:8px;justify-content:center;align-items:center}
+.ctrl button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-width:54px;min-height:46px;padding:6px 14px;font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--pink)}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:12px;font-size:18.5px;line-height:1.4;padding:12px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(--pink);text-align:center}
+.box{border-radius:14px;padding:12px 14px;margin-top:14px;background:var(--stage)}
+.box b{display:block;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px;color:var(--muted)}
+.box.tip{border-left:6px solid var(--pink)}
+.box.tip b{color:var(--pink)}
+.box.ask{border-style:dashed;border-color:var(--far)}
+.track{background:var(--stage);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:14px}
+.sets{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sets button{width:54px;height:54px;border-radius:50%;border:2px solid var(--far);background:none;font:900 24px/1 var(--display)}
+.sets button.on{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
+.sets span{color:var(--muted);font-size:15px}
+.timer{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+#tnum{grid-row:span 2;font:900 76px/.9 var(--display);color:var(--pink);font-variant-numeric:tabular-nums;min-width:78px;text-align:center}
+#tlab{color:var(--muted);font-size:15px}
+.timer button{border:2px solid var(--pink);color:var(--pink);background:none;border-radius:12px;font-weight:700;min-height:48px;padding:8px 12px}
+.holds{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:15px}
+.holds i{width:14px;height:14px;border-radius:50%;border:2px solid var(--far)}
+.holds i.on{background:var(--pink);border-color:var(--pink)}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px 14px}
+.bottom>div{max-width:528px;margin:0 auto;display:grid;gap:10px}
+#exbar>div{grid-template-columns:58px 1fr 58px}
+.primary.isdone{background:none;border:2px solid var(--pink);color:var(--pink)}
+#exbar .ghost{border:1px solid var(--line);background:var(--stage);border-radius:14px;font-weight:700;font-size:28px;line-height:1;min-height:58px}
+#tabs>div{grid-template-columns:1fr 1fr}
+#tabs button{background:none;border:0;border-top:4px solid transparent;font:900 22px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);min-height:50px}
+#tabs button.on{color:var(--ink);border-top-color:var(--pink)}
+</style>
+<div class="wrap" id="ex" hidden>
+  <div class="nav"><button id="terug">&lsaquo; Alle oefeningen</button><span id="teller"></span></div>
+  <h1 id="naam"></h1>
+  <div class="chips" id="chips"></div>
+  <div class="dose" id="dose"></div>
+  <div class="figure">
+    <svg id="stage" role="img" aria-label="Getekend figuurtje dat de oefening voordoet"></svg>
+    <div id="flabel"></div>
+    <div class="dots" id="fdots"></div>
+    <div class="ctrl">
+      <button id="fprev" aria-label="Vorige houding">&lsaquo;</button>
+      <button id="fplay">Pauze</button>
+      <button id="fnext" aria-label="Volgende houding">&rsaquo;</button>
+    </div>
+  </div>
+  <section class="sec"><h2>Zo doe je het</h2><ol class="steps" id="stappen"></ol><div id="notas"></div></section>
+  <section class="sec" id="trackSec"><h2>Timer</h2><div class="track" id="track"></div></section>
+</div>
+<div class="bottom" id="exbar" hidden><div><button class="ghost" id="vorige" aria-label="Vorige oefening">&lsaquo;</button><button class="primary" id="klaar">Markeer als gedaan</button><button class="ghost" id="volgende" aria-label="Volgende oefening">&rsaquo;</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const P=(b,o)=>Object.assign({},b,o);
+const FLOOR='<line x1="6" y1="170.5" x2="314" y2="170.5" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round"/>';
+
+/* Houdingen: gewrichten als [x,y]; N = arm/been aan de kijkerszijde, F = erachter */
+const Q={head:[206,98],neck:[192,101],shN:[180,104],shF:[184,103],mid:[146,110],hipN:[112,116],hipF:[116,115],elN:[181,136],haN:[182,166],elF:[187,136],haF:[190,166],knN:[112,165],anN:[70,165],toN:[56,166],knF:[118,165],anF:[76,165],toF:[62,166],tw:22};
+const QT=P(Q,{anN:[72,156],toN:[64,167],anF:[78,156],toF:[70,167]});
+const TOP={head:[58,100],neck:[76,100],shN:[90,116],shF:[90,84],mid:[124,100],hipN:[158,108],hipF:[158,92],elN:[114,138],haN:[138,154],elF:[114,62],haF:[138,46],knN:[190,105],anN:[214,105],toN:[228,106],knF:[190,95],anF:[214,95],toF:[228,94],tw:34};
+const TOPL=P(TOP,{hipN:[158,110],hipF:[160,96],knN:[184,144],anN:[218,118],toN:[231,122],knF:[190,134],anF:[220,108],toF:[233,112]});
+function mirror(p){const r={tw:p.tw},f=a=>[a[0],200-a[1]];for(const k in p){if(k==='tw')continue;const k2=k.endsWith('N')?k.slice(0,-1)+'F':k.endsWith('F')?k.slice(0,-1)+'N':k;r[k2]=f(p[k]);}return r;}
+const SIT={head:[158,46],neck:[146,40],shN:[140,46],shF:[143,45],mid:[112,74],hipN:[120,110],hipF:[124,110],elN:[118,72],haN:[112,102],elF:[122,71],haF:[117,101],knN:[166,112],anN:[168,156],toN:[184,165],knF:[170,112],anF:[172,156],toF:[188,165],tw:22};
+const DB0={head:[50,150],neck:[66,155],shN:[80,157],shF:[80,155],mid:[115,158],hipN:[150,158],hipF:[150,156],elN:[80,123],haN:[80,91],elF:[87,123],haF:[87,91],knN:[152,112],anN:[196,112],toN:[200,97],knF:[159,112],anF:[203,112],toF:[207,97],tw:22};
+const ST={head:[112,-22],neck:[110,-8],shN:[108,2],shF:[112,2],mid:[109,36],hipN:[108,70],hipF:[112,70],elN:[102,34],haN:[122,46],elF:[118,34],haF:[126,46],knN:[109,116],anN:[109,160],toN:[125,165],knF:[113,116],anF:[110,160],toF:[126,165],tw:22};
+const LU={head:[154,20],neck:[152,34],shN:[150,44],shF:[154,44],mid:[151,78],hipN:[150,112],hipF:[154,112],elN:[144,76],haN:[164,88],elF:[160,76],haF:[168,88],knN:[196,112],anN:[196,156],toN:[212,165],knF:[154,158],anF:[112,150],toF:[104,166],tw:22};
+const arrow=d=>'<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" marker-end="url(#ah)"/>';
+const CHAIR='<g stroke="var(--far)" stroke-width="6" stroke-linecap="round" fill="none"><path d="M96 119H156"/><path d="M101 121L99 168"/><path d="M152 121L154 168"/><path d="M97 117L88 52"/></g>';
+const KNEES='<g fill="var(--stage)" stroke="var(--fig)" stroke-width="6"><circle cx="190" cy="92" r="6.5"/><circle cx="190" cy="108" r="6.5"/></g><text x="176" y="132">knieën omhoog</text>';
+const MAT='<rect x="28" y="26" width="236" height="148" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="36" y="42">van bovenaf gezien</text>';
+
+const EX=[
+{id:1,dose:[['4','sets'],['20','herhalingen']],name:'Bekkenkanteling op handen en knieën',short:'Bekken',freq:'Elke dag',sets:4,chips:['4 × 20 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
+ frames:[{p:P(Q,{mid:[132,112]}),label:'Start: handen onder schouders, knieën onder heupen, kin in'},
+  {p:P(Q,{mid:[130,127],hipN:[112,113],hipF:[116,112]}),label:'Bekken naar voren: onderrug hol',extra:arrow('M92 93A26 26 0 0 1 138 95'),hot:['pelvis'],hold:1500},
+  {p:P(Q,{mid:[130,95],hipN:[113,119],hipF:[117,118]}),label:'Bekken naar achteren: onderrug rond',extra:arrow('M138 84A26 26 0 0 0 92 86'),hot:['pelvis'],hold:1500}],
+ steps:['Kom op handen en knieën.','Zet je handen onder je schouders en je knieën onder je heupen.','Maak een lichte dubbele kin.','Kantel je bekken naar voren tot je onderrug hol staat.','Kantel daarna terug en verder naar achteren tot je onderrug bol staat.','Blijf rustig wisselen tussen hol en bol.'],
+ let:'Alleen je bekken beweegt. Je bovenrug blijft stil.'},
+{id:2,dose:[['2','sets'],['10','herhalingen']],name:'Been strekken op handen en knieën',short:'Been strekken',freq:'Elke dag',sets:2,chips:['2 × 10 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
+ frames:[{p:Q,label:'Start: op handen en knieën, lichte dubbele kin'},
+  {p:P(Q,{knN:[66,116],anN:[22,117],toN:[8,122]}),label:'Eén been gestrekt naar achteren',extra:arrow('M64 94H22'),hot:['legN'],hold:1500},
+  {p:Q,label:'Been terug neer'},
+  {p:P(Q,{knF:[70,115],anF:[26,116],toF:[12,121]}),label:'Nu het andere been',extra:arrow('M64 93H22'),hot:['legF'],hold:1500}],
+ steps:['Kom op handen en knieën, met een lichte dubbele kin.','Zet je handen onder je schouders en je knieën onder je heupen.','Strek één been naar achteren en til het op. Je onderrug blijft vlak.','Zet het been terug neer en doe hetzelfde met het andere been.'],
+ let:'Je rug blijft recht. Bekken, romp en nek bewegen niet mee.'},
+{id:3,dose:[['2','sets'],['20','herhalingen']],name:'Knieën kantelen in ruglig',short:'Knieën kantelen',freq:'Elke dag',sets:2,chips:['2 × 20 herhalingen'],vb:'20 18 252 164',props:MAT,thumb:1,
+ frames:[{p:TOP,label:'Start: op je rug, knieën geplooid en tegen elkaar',extra:KNEES},
+  {p:TOPL,label:'Knieën samen naar één kant',extra:arrow('M240 100Q250 124 236 144'),hot:['legN','legF'],hold:1500},
+  {p:TOP,label:'Terug naar het midden',extra:KNEES},
+  {p:mirror(TOPL),label:'Dan naar de andere kant',extra:arrow('M240 100Q250 76 236 56'),hot:['legN','legF'],hold:1500}],
+ steps:['Lig op je rug en plooi je knieën.','Houd je knieën tegen elkaar. Laat ze samen zo ver als het gaat naar één kant zakken en blijf daar even.','Breng je knieën terug naar het midden.','Doe hetzelfde naar de andere kant.'],
+ let:'Je schouders blijven plat liggen.',tip:'Kleinere bewegingen, maar iets sneller.'},
+{id:4,dose:[['1','set'],['10','herhalingen']],name:'Slump op de stoel',short:'Slump',freq:'Elke dag',sets:1,chips:['1 × 10 herhalingen'],vb:'40 2 240 178',props:FLOOR+CHAIR,thumb:1,
+ frames:[{p:SIT,label:'Start: handen achter je rug, ingezakt, kin naar je borst'},
+  {p:P(SIT,{shN:[131,43],shF:[134,42],mid:[121,76],neck:[134,35],head:[139,21],elN:[113,70],haN:[111,100],elF:[117,69],haF:[116,99],anN:[210,110],toN:[216,95]}),label:'Been strekken, hoofd omhoog, romp wat rechter',hot:['legN','head','torso'],hold:1700},
+  {p:SIT,label:'Terug inzakken, kin naar je borst'}],
+ steps:['Ga op een stoel of kruk zitten.','Houd je handen samen achter je rug. Laat je onderrug inzakken en je kin naar je borst gaan.','Strek één been, til tegelijk je hoofd op en trek je romp wat rechter.','Laat je hoofd weer naar voren zakken en til daarbij je voet op.','Herhaal.'],
+ tip:'Blijf binnen je pijngrens.'},
+{id:5,dose:[['2','sets'],['5','herhalingen'],['10','seconden vasthouden']],name:'Knieën zwevend',short:'Zweven',freq:'Om de dag',sets:2,chips:['2 × 5 herhalingen','10 seconden vasthouden'],vb:'0 62 320 118',props:FLOOR,thumb:1,hold:10,reps:5,
+ frames:[{p:QT,label:'Start: rug vlak, tenen op de vloer'},
+  {p:P(QT,{knN:[114,151],knF:[120,151],hipN:[114,110],hipF:[118,109],anN:[74,150],anF:[80,150],mid:[147,105]}),label:'Knieën 3 cm omhoog en 10 seconden blijven',extra:'<path d="M140 154V169" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="146" y="166" style="fill:var(--ink)">3 cm</text>',hot:['legN','legF'],hold:2600}],
+ steps:['Kom op handen en knieën: handen onder je schouders, knieën onder je heupen.','Maak je rug vlak, als een tafelblad.','Zet je tenen op de vloer.','Til je knieën 3 centimeter op en blijf 10 seconden zo.']},
+{id:6,dose:[['2','sets'],['10','per kant'],['20–30','seconden rust']],name:'Deadbug',short:'Deadbug',freq:'Om de dag',sets:2,chips:['2 × 10 per kant','Rust 20 tot 30 seconden'],vb:'0 72 320 108',props:FLOOR.replace(/170\.5/g,'165'),thumb:1,rest:30,
+ frames:[{p:DB0,label:'Start: op je rug, benen op 90°, armen naar het plafond'},
+  {p:P(DB0,{elN:[47,148],haN:[15,146],knN:[196,160],anN:[240,161],toN:[246,147]}),label:'Rechterarm en rechterbeen traag laten zakken',hot:['armN','legN'],hold:1500},
+  {p:DB0,label:'Terug omhoog, je bekken blijft stil'},
+  {p:P(DB0,{elF:[47,146],haF:[15,144],knF:[196,158],anF:[240,159],toF:[246,145]}),label:'Nu de andere kant',hot:['armF','legF'],hold:1500}],
+ steps:['Lig op je rug en houd je bekken stil.','Til je benen één voor één op tot heupen en knieën 90° maken. Strek je armen naar het plafond.','Laat je rechterbeen en je rechterarm traag naar de vloer zakken en breng ze terug omhoog.','Doe hetzelfde aan de andere kant.'],
+ let:'Je bekken beweegt geen moment.'},
+{id:7,dose:[['2','sets'],['10','herhalingen']],name:'Uitvalspas met draai',short:'Uitvalspas',freq:'Om de dag',sets:2,chips:['2 × 10 herhalingen'],vb:'40 -42 240 222',props:FLOOR,thumb:2,
+ frames:[{p:ST,label:'Start: voeten op heupbreedte, handen op je buik'},
+  {p:LU,label:'Ver uitstappen, beide knieën ongeveer 90°',hot:['legN','legF'],hold:1300},
+  {p:P(LU,{shN:[140,46],shF:[164,44],tw:28,elN:[128,76],haN:[152,90],elF:[174,74],haF:[162,90]}),label:'Romp draaien naar de kant van je voorste been',extra:arrow('M190 52Q154 72 118 54'),hot:['torso','armN','armF'],hold:1500},
+  {p:LU,label:'Terug naar voren draaien'},
+  {p:ST,label:'Terugstappen en van been wisselen'}],
+ steps:['Sta met je voeten op heupbreedte en leg je handen op je buik.','Stap ver naar voren tot beide knieën ongeveer 90° geplooid zijn.','Blijf rechtop en draai je bovenlichaam naar de kant van je voorste been.','Draai terug naar voren en stap terug.','Wissel van been en herhaal.']}
+];
+const DAILY=[1,2,3,4],ALT=[5,6,7];
+
+/* Figuur: lijntekening met één lijndikte; het deel dat beweegt is roze */
+const f1=n=>n.toFixed(1),xy=q=>f1(q[0])+','+f1(q[1]);
+function fig(p,hot){
+  hot=hot||[];const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s=m(p.shN,p.shF),h=m(p.hipN,p.hipF);
+  const a1=m(h,p.mid),b1=m(p.mid,s),q=m(a1,b1);
+  const pl=pts=>'<polyline points="'+pts.map(xy).join(' ')+'"/>';
+  const part=(shape,isHot,far,halo)=>{const c=isHot?(far?'pink2':'pink'):(far?'far':'fig'),w=far?6:7;
+    return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+(halo?'<g stroke="var(--stage)" stroke-width="'+(w+4.5)+'">'+halo+'</g>':'')+'<g stroke="var(--'+c+')" stroke-width="'+w+'">'+shape+'</g></g>';};
+  const lim=(pts,name,far)=>part(pl(pts),hot.includes(name),far,far?'':pl(pts.slice(1)));
+  const up=hot.includes('torso'),low=up||hot.includes('pelvis');
+  const hd='<circle cx="'+f1(p.head[0])+'" cy="'+f1(p.head[1])+'" r="11.5" fill="var(--stage)"/>';
+  return lim([p.shF,p.elF,p.haF],'armF',1)+lim([p.hipF,p.knF,p.anF,p.toF],'legF',1)
+    +part('<path d="M'+xy(q)+' Q'+xy(b1)+' '+xy(s)+'"/>'+pl([p.shF,p.shN]),up)
+    +part('<path d="M'+xy(h)+' Q'+xy(a1)+' '+xy(q)+'"/>'+pl([p.hipF,p.hipN]),low)
+    +part(pl([s,p.neck,p.head])+hd,hot.includes('head'),0,hd)
+    +lim([p.hipN,p.knN,p.anN,p.toN],'legN')+lim([p.shN,p.elN,p.haN],'armN');
+}
+function lerp(a,b,t){const r={};for(const k in a){r[k]=k==='tw'?a.tw+(b.tw-a.tw)*t:[a[k][0]+(b[k][0]-a[k][0])*t,a[k][1]+(b[k][1]-a[k][1])*t];}return r;}
+const DEFS='<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>';
+
+/* Gegevens: per dag het aantal gedane sets per oefening */
+const KEY='kine-oef-v1';let S={days:{}},dirty=new Set();
+try{S=JSON.parse(localStorage.getItem(KEY))||S;if(!S.days)S.days={};dirty=new Set(JSON.parse(localStorage.getItem(KEY+'-dirty'))||[]);}catch(e){}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-dirty',JSON.stringify([...dirty]));}catch(e){}}
+const p2=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const toDate=k=>{const a=k.split('-');return new Date(+a[0],a[1]-1,+a[2],12);};
+const addDays=(k,n)=>{const d=toDate(k);d.setDate(d.getDate()+n);return dkey(d);};
+const today=()=>dkey(new Date());
+const dd=k=>S.days[k]||{};
+const exDone=(k,e)=>(dd(k)[e.id]||0)>=e.sets;
+const frac=k=>DAILY.filter(i=>exDone(k,EX[i-1])).length/DAILY.length;
+const any=k=>Object.values(dd(k)).some(v=>v>0);
+const done=id=>dd(today())[id]||0;
+function setDay(k,id,n){(S.days[k]=S.days[k]||{})[id]=n;dirty.add(k);saveLocal();clearTimeout(setDay.t);setDay.t=setTimeout(flush,700);}
+const setDone=(id,n)=>setDay(today(),id,n);
+function startKey(){const t=today(),ks=Object.keys(S.days).filter(k=>k<=t&&any(k)).sort();return ks[0]||t;}
+function stats(){
+  const t=today(),st=startKey();let run=0,best=0,fullN=0,total=0,missed=0,gaps=[],g=null;
+  for(let k=st;k<=t;k=addDays(k,1)){total++;
+    if(frac(k)===1){run++;fullN++;best=Math.max(best,run);if(g){gaps.push(g);g=null;}}
+    else if(k<t){run=0;missed++;if(g){g.to=k;g.n++;}else g={from:k,to:k,n:1};}}
+  if(g)gaps.push(g);return{run,best,fullN,total,missed,gaps:gaps.reverse(),st};
+}
+const fmt=(k,o)=>toDate(k).toLocaleDateString('nl-BE',o);
+function dayCls(k,st){const t=today();if(k>t||k<st)return['off',0];const f=frac(k);
+  const alt=ALT.some(i=>exDone(k,EX[i-1]))?' alt':'';
+  if(f===1)return['full'+alt,100];if(f>0||any(k))return['part'+alt,f*100];return[k===t?'open':'miss',0];}
+
+/* Bewaren in het Claude-account van de kijker, met het toestel als reserve */
+let CDB=null,UID=null,ready=false,flushing=false;
+function setSync(s){const t={load:'Gegevens laden.',cloud:'Je voortgang is bewaard in je Claude-account en alleen voor jou zichtbaar.',device:'Je voortgang is alleen op dit toestel bewaard.',wait:'Nog niet alles is bewaard. De app probeert het opnieuw.'}[s];document.querySelectorAll('.sync').forEach(e=>e.textContent=t);}
+function clean(o){const r={};if(o&&typeof o==='object')for(const e of EX){const v=Math.floor(Number(o[e.id]));if(v>0)r[e.id]=Math.min(v,e.sets);}return r;}
+async function pull(){
+  const snap=await CDB.collection('data/users/'+UID).get(),seen=new Set();
+  (snap.docs||[]).forEach(d=>{const x=d.data()||{};if(!/^\d{4}-\d{2}-\d{2}$/.test(x.day))return;seen.add(x.day);if(!dirty.has(x.day))S.days[x.day]=clean(x.done);});
+  if(!(snap.metadata&&snap.metadata.fromCache))Object.keys(S.days).forEach(k=>{if(!seen.has(k)&&any(k))dirty.add(k);});
+  saveLocal();
+}
+async function flush(){
+  if(!ready||flushing)return;flushing=true;
+  try{for(const k of [...dirty]){const j=JSON.stringify(dd(k));await CDB.doc('data/users/'+UID+'/'+k).set({day:k,done:clean(dd(k))});if(JSON.stringify(dd(k))===j)dirty.delete(k);}saveLocal();setSync(dirty.size?'wait':'cloud');}
+  catch(e){setSync('wait');}
+  flushing=false;if(dirty.size)setTimeout(flush,4000);
+}
+async function initCloud(){
+  if(!(window.claude&&window.claude.use)){setSync('device');return;}
+  const to=setTimeout(()=>{if(!ready)setSync('device');},10000);
+  try{const r=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!r[0]||!r[1])throw 0;
+    CDB=r[0];UID=await r[1].id();await pull();ready=true;clearTimeout(to);setSync('cloud');rerender();flush();}
+  catch(e){clearTimeout(to);setSync('device');}
+}
+document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)pull().then(()=>{rerender();flush();}).catch(()=>{});});
+
+/* Vandaag */
+function cardHTML(e){
+  const t=today(),ok=exDone(t,e);let line='',due=false;
+  if(e.freq==='Om de dag'){if(ok)line='vandaag gedaan';else if(exDone(addDays(t,-1),e))line='rustdag, gisteren gedaan';else{line='vandaag aan de beurt';due=true;}}
+  return '<div class="card'+(ok?' done':'')+'"><button class="go" data-id="'+e.id+'"><svg viewBox="'+e.vb+'" aria-hidden="true">'+e.props+fig(e.frames[e.thumb].p,e.frames[e.thumb].hot)+'</svg><span><b>'+e.name+'</b><small class="d">'+e.chips.join(' · ')+'</small>'+(line?'<small class="'+(due?'due':'')+'">'+line+'</small>':'')+'</span></button><button class="tick'+(ok?' on':'')+'" data-tick="'+e.id+'" aria-pressed="'+ok+'" aria-label="'+e.name+(ok?': gedaan, tik om ongedaan te maken':': afvinken als gedaan')+'">✓</button></div>';
+}
+let open=location.hash==='#voortgang',pane='dash',calY,calM,sel;
+function renderHome(){
+  const t=today(),s=stats(),n=DAILY.filter(i=>exDone(t,EX[i-1])).length;
+  $('#datum').textContent=fmt(t,{weekday:'long',day:'numeric',month:'long'});
+  $('#sNum').textContent=s.run;$('#sTxt').textContent=(s.run===1?'dag':'dagen')+' op rij';
+  $('#sSub').textContent='vandaag '+n+' van '+DAILY.length+' gedaan';
+  let w='';for(let i=6;i>=0;i--)w+='<i class="m-'+dayCls(addDays(t,-i),s.st)[0].split(' ')[0]+'"></i>';
+  $('#mini').innerHTML=w;
+  $('#strip').setAttribute('aria-expanded',open);$('#chev').textContent=open?'Sluiten ▴':'Dashboard ▾';
+  $('#prog').hidden=!open;if(open)renderProg(s);
+  const groups=[['Elke dag',e=>e.freq==='Elke dag'],['Om de dag',e=>e.freq==='Om de dag']];
+  $('#groepen').innerHTML=groups.map(g=>'<section class="group"><h2 class="eyebrow">'+g[0]+'</h2>'+EX.filter(g[1]).map(cardHTML).join('')+'</section>').join('');
+}
+$('#strip').onclick=()=>{open=!open;renderHome();};
+$('#segDash').onclick=()=>{pane='dash';renderHome();};$('#segCal').onclick=()=>{pane='cal';renderHome();};
+
+/* Dashboard en kalender */
+function renderProg(s){
+  const t=today();if(!sel){sel=t;const d=new Date();calY=d.getFullYear();calM=d.getMonth();}
+  $('#segDash').className=pane==='dash'?'on':'';$('#segCal').className=pane==='cal'?'on':'';
+  $('#paneDash').hidden=pane!=='dash';$('#paneCal').hidden=pane!=='cal';
+  $('#tiles').innerHTML=[['hot',s.run,(s.run===1?'dag':'dagen')+' op rij nu'],['',s.best,'langste reeks'],['',s.fullN+'/'+s.total,'volledige dagen sinds '+fmt(s.st,{day:'numeric',month:'short'})],['',s.missed,s.missed===1?'gemiste dag':'gemiste dagen']].map(x=>'<div class="tile '+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></div>').join('');
+  const w0=addDays(t,-((toDate(t).getDay()+6)%7)),W=[];
+  for(let i=7;i>=0;i--){const a=addDays(w0,-7*i);let n=0,has=false;for(let j=0;j<7;j++){const k=addDays(a,j);if(k>=s.st&&k<=t){has=true;if(frac(k)===1)n++;}}W.push({a,n,has});}
+  $('#weeks').innerHTML=W.map((x,i)=>'<div class="'+(i===7?'now':'')+'"><b>'+(x.has?x.n:'')+'</b><i style="height:'+(x.has?Math.max(4,x.n/7*96):0)+'px"></i><small>'+toDate(x.a).getDate()+'/'+(toDate(x.a).getMonth()+1)+'</small></div>').join('');
+  $('#trend').textContent=W[6].has?'Deze week '+W[7].n+' tot nu toe, vorige week '+W[6].n+'.':'Deze week '+W[7].n+' tot nu toe. Vanaf volgende week zie je hier hoe het evolueert.';
+  let D='';for(let i=29;i>=0;i--){const k=addDays(t,-i);if(k<s.st)D+='<i></i>';else{const f=frac(k);D+='<i class="'+(f===1?'f':f?'p':'z')+'" style="height:'+(f?f*58:3)+'px"></i>';}}
+  $('#days30').innerHTML=D;$('#d30a').textContent=fmt(addDays(t,-29),{day:'numeric',month:'short'});
+  const first=new Date(calY,calM,1,12),off=(first.getDay()+6)%7,nd=new Date(calY,calM+1,0).getDate();
+  $('#mNaam').textContent=first.toLocaleDateString('nl-BE',{month:'long',year:'numeric'});
+  const now=new Date();$('#mNext').disabled=calY===now.getFullYear()&&calM===now.getMonth();
+  let h=['ma','di','wo','do','vr','za','zo'].map(d=>'<small>'+d+'</small>').join('')+'<span></span>'.repeat(off);
+  for(let d=1;d<=nd;d++){const k=calY+'-'+p2(calM+1)+'-'+p2(d),c=dayCls(k,s.st);
+    h+='<button class="day '+c[0]+(k===sel?' sel':'')+'" style="--f:'+c[1]+'" data-k="'+k+'"'+(k>t?' disabled':'')+' aria-label="'+fmt(k,{day:'numeric',month:'long'})+'"><span>'+d+'</span></button>';}
+  $('#cal').innerHTML=h;
+  $('#dagpaneel').innerHTML='<h3>'+fmt(sel,{weekday:'long',day:'numeric',month:'long'})+'</h3>'+EX.map(e=>{const ok=exDone(sel,e);return '<div class="dagrij"><span>'+e.id+'. '+e.name+'</span><button data-ex="'+e.id+'" aria-pressed="'+ok+'">'+(ok?'Gedaan':'Niet gedaan')+'</button></div>';}).join('');
+  let m='<span></span>';const ks=[];for(let i=13;i>=0;i--)ks.push(addDays(t,-i));
+  m+=ks.map(k=>'<small>'+toDate(k).getDate()+'</small>').join('');
+  EX.forEach(e=>{m+='<em>'+e.id+'. '+e.short+'</em>'+ks.map(k=>{let c='';
+    if(k>=s.st){const v=dd(k)[e.id]||0;if(v>=e.sets)c='c-done';else if(!e.freq)c='';else if(e.freq==='Om de dag'&&exDone(addDays(k,-1),e))c='c-rest';else c=k===t?'c-open':'c-miss';}
+    return '<i class="'+c+'"></i>';}).join('');});
+  $('#matrix').innerHTML=m;
+  const sh={day:'numeric',month:'short'};
+  $('#gaps').innerHTML=s.gaps.length?s.gaps.slice(0,5).map(g=>'<li><b>'+g.n+(g.n===1?' dag':' dagen')+'</b><span>'+(g.n===1?fmt(g.from,sh):fmt(g.from,sh)+' tot '+fmt(g.to,sh))+'</span></li>').join(''):'<li><span>'+(s.total<=1?'Je kalender begint vandaag. Hiaten verschijnen hier zodra je een dag overslaat.':'Geen hiaten sinds je begon.')+'</span></li>';
+}
+$('#cal').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b&&!b.disabled){sel=b.dataset.k;renderHome();}};
+$('#dagpaneel').onclick=ev=>{const b=ev.target.closest('[data-ex]');if(!b)return;const e=EX[b.dataset.ex-1];setDay(sel,e.id,exDone(sel,e)?0:e.sets);renderHome();};
+$('#mPrev').onclick=()=>{if(--calM<0){calM=11;calY--;}renderHome();};
+$('#mNext').onclick=()=>{if(++calM>11){calM=0;calY++;}renderHome();};
+
+/* Animatie */
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let A=null;
+function startAnim(ex){
+  stopAnim();
+  const svg=$('#stage'),F=ex.frames,n=F.length;svg.setAttribute('viewBox',ex.vb);
+  A={i:0,phase:'hold',t0:performance.now(),play:!reduce,raf:0,active:-1};
+  $('#fdots').innerHTML=F.map(()=>'<i></i>').join('');
+  const draw=(pose,act)=>{svg.innerHTML=DEFS+ex.props+fig(pose,F[act].hot)+(F[act].extra||'');
+    if(A.active!==act){A.active=act;$('#flabel').textContent=F[act].label;[...$('#fdots').children].forEach((d,k)=>d.className=k===act?'on':'');}};
+  const tick=now=>{
+    if(!A)return;const nx=(A.i+1)%n;
+    if(A.phase==='hold'){draw(F[A.i].p,A.i);if(now-A.t0>(F[A.i].hold||1100)){A.phase='move';A.t0=now;}}
+    else{let t=(now-A.t0)/900;if(t>=1){A.i=nx;A.phase='hold';A.t0=now;draw(F[A.i].p,A.i);}else{t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;draw(lerp(F[A.i].p,F[nx].p,t),nx);}}
+    if(A.play)A.raf=requestAnimationFrame(tick);
+  };
+  A.step=d=>{A.play=false;cancelAnimationFrame(A.raf);A.i=(A.i+d+n)%n;A.phase='hold';draw(F[A.i].p,A.i);$('#fplay').textContent='Speel af';};
+  A.toggle=()=>{A.play=!A.play;$('#fplay').textContent=A.play?'Pauze':'Speel af';if(A.play){A.t0=performance.now();A.raf=requestAnimationFrame(tick);}else cancelAnimationFrame(A.raf);};
+  $('#fplay').textContent=A.play?'Pauze':'Speel af';
+  draw(F[0].p,0);if(A.play)A.raf=requestAnimationFrame(tick);
+}
+function stopAnim(){if(A){cancelAnimationFrame(A.raf);A=null;}}
+$('#fprev').onclick=()=>A&&A.step(-1);$('#fnext').onclick=()=>A&&A.step(1);$('#fplay').onclick=()=>A&&A.toggle();
+
+/* Timer */
+let T=null,holds=0,cur=null;
+function beep(){try{const C=window.AudioContext||window.webkitAudioContext,c=beep.c||(beep.c=new C()),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25);}catch(e){}try{navigator.vibrate&&navigator.vibrate(250);}catch(e){}}
+function stopTimer(){if(T){clearInterval(T.iv);T=null;}}
+function runTimer(prep,secs,lab,onEnd){
+  stopTimer();try{const C=window.AudioContext||window.webkitAudioContext;beep.c=beep.c||new C();}catch(e){}
+  const start=Date.now();T={phase:prep?'prep':'run'};
+  T.iv=setInterval(()=>{
+    const el=(Date.now()-start)/1000;let left;
+    if(el<prep){left=prep-el;$('#tlab').textContent='Neem je houding aan';}
+    else{if(T.phase==='prep'){T.phase='run';beep();}left=prep+secs-el;$('#tlab').textContent=lab;}
+    if(left<=0){stopTimer();beep();$('#tnum').textContent='0';onEnd();return;}
+    $('#tnum').textContent=Math.ceil(left);
+  },100);
+  $('#tbtn').textContent='Stop';
+}
+
+/* Oefening */
+function renderTrack(){
+  const e=cur,ok=done(e.id)>=e.sets;let h='';
+  if(e.hold||e.rest){const n=e.hold||e.rest;h='<div class="timer" style="border:0;padding:0"><div id="tnum">'+n+'</div><div id="tlab">'+(e.hold?'3 seconden om klaar te gaan, dan '+n+' seconden vasthouden':'Rust tussen de sets: 20 tot 30 seconden')+'</div><button id="tbtn">'+(e.hold?'Start '+n+' seconden':'Start rust van '+n+' seconden')+'</button></div>';}
+  $('#track').innerHTML=h;$('#trackSec').hidden=!h;
+  const kb=$('#klaar');kb.textContent=ok?'✓ Gedaan vandaag':'Markeer als gedaan';kb.className='primary'+(ok?' isdone':'');kb.setAttribute('aria-pressed',ok);
+  const b=$('#tbtn');if(b)b.onclick=()=>{if(T){stopTimer();renderTrack();return;}if(e.hold)runTimer(3,e.hold,'Vasthouden',renderTrack);else runTimer(0,e.rest,'Rust',renderTrack);};
+}
+function showEx(id){
+  const e=cur=EX[id-1];holds=0;stopTimer();
+  $('#teller').textContent=id+' / '+EX.length;$('#naam').textContent=e.name;
+  $('#chips').innerHTML='<span>'+(e.freq||'Frequentie niet vermeld')+'</span>';$('#dose').innerHTML=e.dose.map(d=>'<div><b>'+d[0]+'</b><span>'+d[1]+'</span></div>').join('');
+  $('#stappen').innerHTML=e.steps.map(s=>'<li><span>'+s+'</span></li>').join('');
+  $('#notas').innerHTML=(e.let?'<div class="box"><b>Let op</b>'+e.let+'</div>':'')+(e.tip?'<div class="box tip"><b>Tip</b>'+e.tip+'</div>':'');
+  $('#vorige').disabled=id===1;$('#vorige').style.opacity=id===1?.4:1;
+  renderTrack();startAnim(e);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(x){}
+}
+let view='home';
+function rerender(){if(view==='ex'){if(!T)renderTrack();}else renderHome();}
+function route(){
+  const m=/^#oefening-([1-7])$/.exec(location.hash);view=m?'ex':'home';
+  $('#home').hidden=!!m;$('#ex').hidden=!m;$('#exbar').hidden=!m;
+  if(m)showEx(+m[1]);else{stopAnim();stopTimer();renderHome();}
+  window.scrollTo(0,0);
+}
+const go=h=>{if(location.hash===h)route();else location.hash=h;};
+$('#groepen').onclick=ev=>{const k=ev.target.closest('[data-tick]');if(k){const e=EX[k.dataset.tick-1];setDone(e.id,done(e.id)>=e.sets?0:e.sets);renderHome();return;}const c=ev.target.closest('[data-id]');if(c)go('#oefening-'+c.dataset.id);};
+$('#terug').onclick=()=>go('#vandaag');
+$('#klaar').onclick=()=>{setDone(cur.id,done(cur.id)>=cur.sets?0:cur.sets);stopTimer();renderTrack();};
+$('#vorige').onclick=()=>cur.id>1&&go('#oefening-'+(cur.id-1));
+$('#volgende').onclick=()=>go(cur.id<EX.length?'#oefening-'+(cur.id+1):'#vandaag');
+addEventListener('hashchange',route);route();initCloud();
+</script>
+</body>
+</html>
