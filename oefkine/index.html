@@ -61,13 +61,14 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .group>h2{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--pink)}
 .group>h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .card{display:grid;grid-template-columns:1fr 52px;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.card{min-height:108px}
 .card.done .go{opacity:.45}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .go{display:grid;grid-template-columns:116px 1fr;gap:14px;align-items:center;text-align:left;background:none;border:0;padding:0;min-width:0}
 .go>span{min-width:0}.card b{overflow-wrap:break-word;hyphens:auto}
 .card small.d{color:var(--ink);font-weight:700;font-size:16px}
 .card svg{width:116px;height:82px;display:block;background:var(--stage);border-radius:14px}
-.card b{display:block;font:900 24px/1.02 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.card b{display:block;font:900 22px/1.04 var(--display);text-transform:uppercase;letter-spacing:.01em}
 .card small{display:block;color:var(--muted);font-size:14.5px;line-height:1.35;margin-top:3px}
 .card small.due{color:var(--pink);font-weight:700}
 .tick{width:52px;height:52px;border-radius:50%;border:2px solid var(--far);background:none;display:grid;place-items:center;font-weight:700;font-size:22px;color:var(--far);padding:0}
@@ -165,23 +166,25 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .nav button{background:none;border:0;padding:10px 4px;color:var(--pink);font-weight:700;min-height:44px}
 .nav span{color:var(--muted);font-variant-numeric:tabular-nums}
-#ex h1{font-size:clamp(30px,10vw,40px);margin-top:6px;overflow-wrap:break-word;hyphens:auto}
+#ex h1{font-size:clamp(26px,8.2vw,32px);min-height:2.05em;margin-top:6px;overflow-wrap:break-word;hyphens:auto}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
 .dose{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:0 0 14px}
-.dose div{background:var(--pink);color:var(--on-pink);border-radius:14px;padding:12px 6px 9px;text-align:center}
-.dose b{display:block;font:900 50px/.85 var(--display);font-variant-numeric:tabular-nums}
+.dose div{background:var(--pink);color:var(--on-pink);border-radius:14px;padding:12px 6px 9px;text-align:center;height:104px;overflow:hidden}
+.dose b{display:block;font:900 46px/.9 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dose span{display:block;font-size:13.5px;font-weight:700;line-height:1.2;margin-top:6px}
 .chips span{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:700}
 .chips span:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .figure{background:var(--stage);border:0;border-radius:20px;padding:10px 10px 12px}
-.figure svg{display:block;width:100%;height:auto}
+.figure svg{display:block;width:100%;height:200px}
 svg text{font:700 11px var(--body);fill:var(--muted)}
-#flabel{min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17.5px;line-height:1.3;padding:6px}
+#flabel{height:4.1em;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17.5px;line-height:1.3;padding:0 6px}
 .ctrl{display:flex;gap:8px;justify-content:center;align-items:center}
 .ctrl button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-width:54px;min-height:46px;padding:6px 14px;font-weight:700}
-.spierbtn{display:block;width:100%;margin-top:12px;background:none;border:2px solid var(--pink);color:var(--pink);border-radius:14px;min-height:54px;font:900 22px/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.spierbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;background:var(--panel2);border:0;color:var(--ink);border-radius:999px;min-height:52px;padding:8px 18px;font:700 17px/1.2 var(--body)}
+.spierbtn i{font-style:normal;color:var(--muted);font-size:20px;line-height:1}
 .pop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:flex;align-items:flex-end;justify-content:center}
-.popin{background:var(--stage);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:94%;overflow:auto;padding:14px 16px 24px}
+.popin{background:var(--stage);border-radius:22px 22px 0 0;width:100%;max-width:560px;height:92%;overflow:auto;padding:14px 16px 24px}
+.pophead{min-height:58px}
 .pophead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pophead h2{font-size:26px}
 #popX{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--far);background:none;font-size:26px;line-height:1}
@@ -189,7 +192,7 @@ svg text{font:700 11px var(--body);fill:var(--muted)}
 .popctl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:center;color:var(--muted);font-size:14.5px}
 .popctl b{color:var(--ink)}
 .popctl button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 16px;font-weight:700}
-.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;min-height:58px;align-content:flex-start}
 .leg span{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px}
 .leg span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--pink)}
 .popin p{margin:10px 0 0;font-size:17px;line-height:1.45}
@@ -244,7 +247,7 @@ ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(
       <button id="fnext" aria-label="Volgende houding">&rsaquo;</button>
     </div>
   </div>
-  <button class="spierbtn" id="anatBtn" aria-haspopup="dialog">Welke spieren werken?</button>
+  <button class="spierbtn" id="anatBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v2.5Q9 6 6.5 6.5T4.2 9.5L5 15q.5 3 1.5 6"/><path d="M15 2v2.5Q15 6 17.5 6.5T19.8 9.5L19 15q-.5 3-1.5 6"/><path d="M12 8v8" stroke-dasharray="1.5 3"/></svg>Welke spieren werken?<i aria-hidden="true">&rsaquo;</i></button>
   <section class="sec"><h2>Zo doe je het</h2><ol class="steps" id="stappen"></ol><div id="notas"></div></section>
   <section class="sec" id="trackSec"><h2>Timer</h2><div class="track" id="track"></div></section>
 </div>
