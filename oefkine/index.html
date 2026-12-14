@@ -5,12 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oefkine</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Een oefenapp voor de smartphone met acht oefeningen tegen lage rugpijn. Elke oefening heeft een bewegend, neutraal getekend figuurtje, genummerde stappen, sets en herhalingen, en een teller en timer. Een uitklapbaar dashboard toont de evolutie per week, een kalender, reeksen van dagen op rij, hiaten en een overzicht van de laatste veertien dagen. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
@@ -230,14 +226,6 @@ ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(
   <section class="sec"><h2>Zo doe je het</h2><ol class="steps" id="stappen"></ol><div id="notas"></div></section>
   <section class="sec" id="trackSec"><h2>Timer</h2><div class="track" id="track"></div></section>
 </div>
-<style>
-.inst{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:0 auto;background:var(--pink);color:var(--on-pink);border-radius:16px;padding:12px 6px 12px 16px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.7)}
-.inst b{display:block;font:900 21px/1.05 var(--display);text-transform:uppercase}
-.inst span{display:block;font-size:14.5px;line-height:1.3;margin-top:3px}
-#instBtn{background:#000;color:#fff;border:0;border-radius:10px;min-height:46px;padding:0 14px;font-weight:700}
-#instX{background:none;border:0;color:var(--on-pink);width:40px;height:46px;font-size:26px;line-height:1}
-</style>
-<div class="inst" id="inst" hidden role="status"><div><b>Zet Oefkine op je startscherm</b><span id="instTxt">Dan open je je oefeningen met één tik.</span></div><button id="instBtn">Installeer</button><button id="instX" aria-label="Sluit melding">&times;</button></div>
 <div class="bottom" id="exbar" hidden><div><button class="ghost" id="vorige" aria-label="Vorige oefening">&lsaquo;</button><button class="primary" id="klaar">Markeer als gedaan</button><button class="ghost" id="volgende" aria-label="Volgende oefening">&rsaquo;</button></div></div>
 
 <script>
@@ -507,37 +495,13 @@ function showEx(id){
   renderTrack();startAnim(e);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(x){}
 }
-/* Melding om de app te installeren: alleen als gewone webpagina, niet binnen Claude */
-let instEvt=null,instOn=false;
-function instShow(){$('#inst').hidden=!(instOn&&view==='home');}
-const HULP='Open het menu van je browser (de drie puntjes) en kies "App installeren" of "Toevoegen aan startscherm".';
-function instInit(){
-  let top=false;try{top=window.top===window.self;}catch(e){}
-  if(!top||window.claude||!/^https?:$/.test(location.protocol))return;
-  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
-  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)return;
-  let t=0;try{t=+localStorage.getItem(KEY+'-inst')||0;}catch(e){}
-  if(Date.now()-t<3*864e5)return;
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;});
-  addEventListener('appinstalled',()=>{instOn=false;instShow();});
-  instOn=true;
-  if(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){$('#instBtn').hidden=true;$('#instTxt').textContent='Tik in Safari op het deel-icoon en kies "Zet op beginscherm".';}
-  instShow();
-}
-$('#instBtn').onclick=async()=>{
-  if(!instEvt){$('#instTxt').textContent=HULP;$('#instBtn').hidden=true;return;}
-  const e=instEvt;instEvt=null;
-  try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){instOn=false;instShow();return;}}catch(x){}
-  $('#instTxt').textContent=HULP;$('#instBtn').hidden=true;
-};
-$('#instX').onclick=()=>{instOn=false;try{localStorage.setItem(KEY+'-inst',Date.now());}catch(e){}instShow();};
 let view='home';
 function rerender(){if(view==='ex'){if(!T)renderTrack();}else renderHome();}
 function route(){
   const m=/^#oefening-([1-8])$/.exec(location.hash);view=m?'ex':'home';
   $('#home').hidden=!!m;$('#ex').hidden=!m;$('#exbar').hidden=!m;
   if(m)showEx(+m[1]);else{stopAnim();stopTimer();renderHome();}
-  instShow();window.scrollTo(0,0);
+  window.scrollTo(0,0);
 }
 const go=h=>{if(location.hash===h)route();else location.hash=h;};
 $('#groepen').onclick=ev=>{const k=ev.target.closest('[data-tick]');if(k){const e=EX[k.dataset.tick-1];setDone(e.id,done(e.id)>=e.sets?0:e.sets);renderHome();return;}const c=ev.target.closest('[data-id]');if(c)go('#oefening-'+c.dataset.id);};
@@ -545,7 +509,14 @@ $('#terug').onclick=()=>go('#vandaag');
 $('#klaar').onclick=()=>{setDone(cur.id,done(cur.id)>=cur.sets?0:cur.sets);stopTimer();renderTrack();};
 $('#vorige').onclick=()=>cur.id>1&&go('#oefening-'+(cur.id-1));
 $('#volgende').onclick=()=>go(cur.id<EX.length?'#oefening-'+(cur.id+1):'#vandaag');
-addEventListener('hashchange',route);route();initCloud();instInit();
+addEventListener('hashchange',route);route();initCloud();
+/* Oefkine is een gewone pagina: een vroegere offline-werker van precies deze map wordt opgeruimd, niets anders */
+(function(){let top=false;try{top=window.top===window.self;}catch(e){}
+  if(!top||!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator))return;
+  const eigen=new URL('./',location.href).href;
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(r.scope===eigen)r.unregister();})).catch(()=>{});
+  if(window.caches)caches.keys().then(ks=>ks.filter(k=>k.startsWith('oefkine-')).forEach(k=>caches.delete(k))).catch(()=>{});
+})();
 </script>
 </body>
 </html>
