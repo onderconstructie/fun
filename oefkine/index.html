@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="claude:search" content="Een oefenapp voor de smartphone met zeven oefeningen voor thuis. Elke oefening heeft een bewegend, neutraal getekend figuurtje, genummerde stappen, sets en herhalingen, en een teller en timer. Een uitklapbaar dashboard toont de evolutie per week, een kalender, reeksen van dagen op rij, hiaten en een overzicht van de laatste veertien dagen. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
+<meta name="claude:search" content="Een oefenapp voor de smartphone met acht oefeningen tegen lage rugpijn. Elke oefening heeft een bewegend, neutraal getekend figuurtje, genummerde stappen, sets en herhalingen, en een teller en timer. Een uitklapbaar dashboard toont de evolutie per week, een kalender, reeksen van dagen op rij, hiaten en een overzicht van de laatste veertien dagen. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .head b{font:900 22px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
 .head b i{color:var(--pink);font-style:normal}
+.tag{margin:4px 0 0;color:var(--muted);font-size:16px}
 #home{padding-bottom:40px}
 .strip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--stage);border:0;border-radius:18px;padding:10px 14px;margin-top:14px;min-height:64px}
 .strip .n{font:900 50px/.85 var(--display);color:var(--pink);font-variant-numeric:tabular-nums}
@@ -76,6 +77,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 <div class="wrap" id="home">
   <div class="head"><b>Oefkine<i>.</i></b><span class="eyebrow" id="datum"></span></div>
+  <p class="tag">Oefeningen tegen lage rugpijn</p>
   <button class="strip" id="strip" aria-expanded="false" aria-controls="prog">
     <b class="n" id="sNum">0</b>
     <span class="t"><b id="sTxt">dagen op rij</b><small id="sSub"></small></span>
@@ -136,7 +138,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
         <div class="weeks" id="weeks"></div>
         <p class="cap">Volledige dagen per week, van maandag tot zondag, op 7. <span id="trend"></span></p>
         <div class="days30" id="days30"></div><div class="axis"><span id="d30a"></span><span>vandaag</span></div>
-        <p class="cap">Dagelijkse oefeningen per dag, van 0 tot 4, in de laatste 30 dagen.</p>
+        <p class="cap">Hoeveel van je dagelijkse oefeningen je per dag deed, in de laatste 30 dagen.</p>
       </section>
       <section class="sec"><h2>Laatste 14 dagen</h2><div class="matrix" id="matrix"></div>
         <div class="legend"><span><i class="c-done" style="border-radius:4px"></i>gedaan</span><span><i class="c-miss" style="border-radius:4px"></i>niet gedaan</span><span><i class="c-rest" style="border-radius:4px"></i>rustdag</span></div>
@@ -154,7 +156,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
       </div>
       <div class="dagpaneel" id="dagpaneel"></div>
     </div>
-    <p class="cap" style="margin-top:22px">Een dag telt als volledig wanneer de vier dagelijkse oefeningen gedaan zijn. De oefeningen om de dag hebben een rustdag na elke dag waarop je ze deed.</p>
+    <p class="cap" style="margin-top:22px">Een dag telt als volledig wanneer alle dagelijkse oefeningen gedaan zijn. De oefeningen om de dag hebben een rustdag na elke dag waarop je ze deed.</p>
   </div>
   <div id="groepen"></div>
   <p class="foot"><span class="sync">Gegevens laden.</span></p>
@@ -258,6 +260,9 @@ const CHAIR='<g stroke="var(--far)" stroke-width="6" stroke-linecap="round" fill
 const KNEES='<g fill="var(--stage)" stroke="var(--fig)" stroke-width="6"><circle cx="190" cy="92" r="6.5"/><circle cx="190" cy="108" r="6.5"/></g><text x="176" y="132">knieën omhoog</text>';
 const MAT='<rect x="28" y="26" width="236" height="148" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="36" y="42">van bovenaf gezien</text>';
 
+const K_SIDE={head:[203,158],neck:[193,157],shN:[184,155],shF:[186,154],mid:[148,138],hipN:[112,148],hipF:[114,147],elN:[226,160],haN:[264,166],elF:[228,158],haF:[266,164],knN:[150,165],anN:[106,165],toN:[92,166],knF:[154,165],anF:[110,165],toF:[96,166],tw:22};
+const K_TOPL={head:[196,74],neck:[186,82],shN:[180,98],shF:[170,78],mid:[146,100],hipN:[110,110],hipF:[110,90],elN:[212,84],haN:[240,62],elF:[190,56],haF:[216,34],knN:[142,113],anN:[100,113],toN:[86,113],knF:[142,87],anF:[100,87],toF:[86,87],tw:22};
+const K_MAT='<rect x="60" y="14" width="206" height="172" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="68" y="30">van bovenaf gezien</text>';
 const EX=[
 {id:1,dose:[['4','sets'],['20','herhalingen']],name:'Bekkenkanteling op handen en knieën',short:'Bekken',freq:'Elke dag',sets:4,chips:['4 × 20 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
  frames:[{p:P(Q,{mid:[132,112]}),label:'Start: handen onder schouders, knieën onder heupen, kin in'},
@@ -302,9 +307,16 @@ const EX=[
   {p:P(LU,{shN:[140,46],shF:[164,44],tw:28,elN:[128,76],haN:[152,90],elF:[174,74],haF:[162,90]}),label:'Romp draaien naar de kant van je voorste been',extra:arrow('M190 52Q154 72 118 54'),hot:['torso','armN','armF'],hold:1500},
   {p:LU,label:'Terug naar voren draaien'},
   {p:ST,label:'Terugstappen en van been wisselen'}],
- steps:['Sta met je voeten op heupbreedte en leg je handen op je buik.','Stap ver naar voren tot beide knieën ongeveer 90° geplooid zijn.','Blijf rechtop en draai je bovenlichaam naar de kant van je voorste been.','Draai terug naar voren en stap terug.','Wissel van been en herhaal.']}
+ steps:['Sta met je voeten op heupbreedte en leg je handen op je buik.','Stap ver naar voren tot beide knieën ongeveer 90° geplooid zijn.','Blijf rechtop en draai je bovenlichaam naar de kant van je voorste been.','Draai terug naar voren en stap terug.','Wissel van been en herhaal.']},
+{id:8,dose:[['2','rondes'],['3','richtingen'],['10','seconden per richting']],name:'Lang uitstrekken op de knieën',short:'Uitstrekken',freq:'Elke dag',since:'2026-12-14',sets:2,chips:['2 rondes · 3 × 10 seconden'],vb:'70 72 208 173',props:FLOOR,thumb:0,hold:10,
+ frames:[{p:K_SIDE,label:'Recht vooruit: rug lang, gezicht naar de grond, 10 seconden',hot:['armN','armF','torso'],hold:2600},
+  {p:K_TOPL,vb:'50 6 226 188',props:K_MAT,label:'Schuin naar links vooruit, 10 seconden',extra:arrow('M252 96Q256 76 246 60'),hot:['armN','armF','torso'],hold:2000},
+  {p:mirror(K_TOPL),vb:'50 6 226 188',props:K_MAT,label:'Schuin naar rechts vooruit, 10 seconden',extra:arrow('M252 104Q256 124 246 140'),hot:['armN','armF','torso'],hold:2000}],
+ steps:['Ga op je knieën zitten, met je zitvlak naar je hielen.','Buig helemaal voorover en schuif je handen ver naar voren over de grond. Je gezicht wijst naar de grond.','Maak je rug zo lang mogelijk en blijf 10 seconden zo.','Schuif je handen schuin naar links vooruit en blijf weer 10 seconden.','Doe hetzelfde schuin naar rechts vooruit.','Dat is één ronde. Doe er twee.'],
+ let:'Je zitvlak blijft laag. Het gaat om de strek in je rug.'}
 ];
-const DAILY=[1,2,3,4],ALT=[5,6,7];
+const ALT=[5,6,7];
+const daily=k=>EX.filter(e=>e.freq==='Elke dag'&&(!e.since||k>=e.since));
 
 /* Figuur: lijntekening met één lijndikte; het deel dat beweegt is roze */
 const f1=n=>n.toFixed(1),xy=q=>f1(q[0])+','+f1(q[1]);
@@ -337,7 +349,7 @@ const addDays=(k,n)=>{const d=toDate(k);d.setDate(d.getDate()+n);return dkey(d);
 const today=()=>dkey(new Date());
 const dd=k=>S.days[k]||{};
 const exDone=(k,e)=>(dd(k)[e.id]||0)>=e.sets;
-const frac=k=>DAILY.filter(i=>exDone(k,EX[i-1])).length/DAILY.length;
+const frac=k=>{const d=daily(k);return d.filter(e=>exDone(k,e)).length/d.length;};
 const any=k=>Object.values(dd(k)).some(v=>v>0);
 const done=id=>dd(today())[id]||0;
 function setDay(k,id,n){(S.days[k]=S.days[k]||{})[id]=n;dirty.add(k);saveLocal();clearTimeout(setDay.t);setDay.t=setTimeout(flush,700);}
@@ -384,14 +396,14 @@ document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)pul
 function cardHTML(e){
   const t=today(),ok=exDone(t,e);let line='',due=false;
   if(e.freq==='Om de dag'){if(ok)line='vandaag gedaan';else if(exDone(addDays(t,-1),e))line='rustdag, gisteren gedaan';else{line='vandaag aan de beurt';due=true;}}
-  return '<div class="card'+(ok?' done':'')+'"><button class="go" data-id="'+e.id+'"><svg viewBox="'+e.vb+'" aria-hidden="true">'+e.props+fig(e.frames[e.thumb].p,e.frames[e.thumb].hot)+'</svg><span><b>'+e.name+'</b><small class="d">'+e.chips.join(' · ')+'</small>'+(line?'<small class="'+(due?'due':'')+'">'+line+'</small>':'')+'</span></button><button class="tick'+(ok?' on':'')+'" data-tick="'+e.id+'" aria-pressed="'+ok+'" aria-label="'+e.name+(ok?': gedaan, tik om ongedaan te maken':': afvinken als gedaan')+'">✓</button></div>';
+  return '<div class="card'+(ok?' done':'')+'"><button class="go" data-id="'+e.id+'"><svg viewBox="'+(e.frames[e.thumb].vb||e.vb)+'" aria-hidden="true">'+(e.frames[e.thumb].props!=null?e.frames[e.thumb].props:e.props)+fig(e.frames[e.thumb].p,e.frames[e.thumb].hot)+'</svg><span><b>'+e.name+'</b><small class="d">'+e.chips.join(' · ')+'</small>'+(line?'<small class="'+(due?'due':'')+'">'+line+'</small>':'')+'</span></button><button class="tick'+(ok?' on':'')+'" data-tick="'+e.id+'" aria-pressed="'+ok+'" aria-label="'+e.name+(ok?': gedaan, tik om ongedaan te maken':': afvinken als gedaan')+'">✓</button></div>';
 }
 let open=location.hash==='#voortgang',pane='dash',calY,calM,sel;
 function renderHome(){
-  const t=today(),s=stats(),n=DAILY.filter(i=>exDone(t,EX[i-1])).length;
+  const t=today(),s=stats(),dl=daily(t),n=dl.filter(e=>exDone(t,e)).length;
   $('#datum').textContent=fmt(t,{weekday:'long',day:'numeric',month:'long'});
   $('#sNum').textContent=s.run;$('#sTxt').textContent=(s.run===1?'dag':'dagen')+' op rij';
-  $('#sSub').textContent='vandaag '+n+' van '+DAILY.length+' gedaan';
+  $('#sSub').textContent='vandaag '+n+' van '+dl.length+' gedaan';
   let w='';for(let i=6;i>=0;i--)w+='<i class="m-'+dayCls(addDays(t,-i),s.st)[0].split(' ')[0]+'"></i>';
   $('#mini').innerHTML=w;
   $('#strip').setAttribute('aria-expanded',open);$('#chev').textContent=open?'Sluiten ▴':'Dashboard ▾';
@@ -444,11 +456,11 @@ function startAnim(ex){
   const svg=$('#stage'),F=ex.frames,n=F.length;svg.setAttribute('viewBox',ex.vb);
   A={i:0,phase:'hold',t0:performance.now(),play:!reduce,raf:0,active:-1};
   $('#fdots').innerHTML=F.map(()=>'<i></i>').join('');
-  const draw=(pose,act)=>{svg.innerHTML=DEFS+ex.props+fig(pose,F[act].hot)+(F[act].extra||'');
+  const draw=(pose,act)=>{svg.setAttribute('viewBox',F[act].vb||ex.vb);svg.innerHTML=DEFS+(F[act].props!=null?F[act].props:ex.props)+fig(pose,F[act].hot)+(F[act].extra||'');
     if(A.active!==act){A.active=act;$('#flabel').textContent=F[act].label;[...$('#fdots').children].forEach((d,k)=>d.className=k===act?'on':'');}};
   const tick=now=>{
     if(!A)return;const nx=(A.i+1)%n;
-    if(A.phase==='hold'){draw(F[A.i].p,A.i);if(now-A.t0>(F[A.i].hold||1100)){A.phase='move';A.t0=now;}}
+    if(A.phase==='hold'){draw(F[A.i].p,A.i);if(now-A.t0>(F[A.i].hold||1100)){if((F[nx].vb||ex.vb)!==(F[A.i].vb||ex.vb)){A.i=nx;A.t0=now;}else{A.phase='move';A.t0=now;}}}
     else{let t=(now-A.t0)/900;if(t>=1){A.i=nx;A.phase='hold';A.t0=now;draw(F[A.i].p,A.i);}else{t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;draw(lerp(F[A.i].p,F[nx].p,t),nx);}}
     if(A.play)A.raf=requestAnimationFrame(tick);
   };
@@ -522,7 +534,7 @@ $('#instX').onclick=()=>{instOn=false;try{localStorage.setItem(KEY+'-inst',Date.
 let view='home';
 function rerender(){if(view==='ex'){if(!T)renderTrack();}else renderHome();}
 function route(){
-  const m=/^#oefening-([1-7])$/.exec(location.hash);view=m?'ex':'home';
+  const m=/^#oefening-([1-8])$/.exec(location.hash);view=m?'ex':'home';
   $('#home').hidden=!!m;$('#ex').hidden=!m;$('#exbar').hidden=!m;
   if(m)showEx(+m[1]);else{stopAnim();stopTimer();renderHome();}
   instShow();window.scrollTo(0,0);

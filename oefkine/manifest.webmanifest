@@ -1,6 +1,7 @@
 {
   "name": "Oefkine",
   "short_name": "Oefkine",
+  "description": "Oefeningen tegen lage rugpijn",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
