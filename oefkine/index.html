@@ -179,6 +179,24 @@ svg text{font:700 11px var(--body);fill:var(--muted)}
 #flabel{min-height:2.7em;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17.5px;line-height:1.3;padding:6px}
 .ctrl{display:flex;gap:8px;justify-content:center;align-items:center}
 .ctrl button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-width:54px;min-height:46px;padding:6px 14px;font-weight:700}
+.spierbtn{display:block;width:100%;margin-top:12px;background:none;border:2px solid var(--pink);color:var(--pink);border-radius:14px;min-height:54px;font:900 22px/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.pop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:flex;align-items:flex-end;justify-content:center}
+.popin{background:var(--stage);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:94%;overflow:auto;padding:14px 16px 24px}
+.pophead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pophead h2{font-size:26px}
+#popX{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--far);background:none;font-size:26px;line-height:1}
+#c3{display:block;width:100%;height:340px;margin-top:8px;touch-action:pan-y;cursor:grab}
+.popctl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:center;color:var(--muted);font-size:14.5px}
+.popctl b{color:var(--ink)}
+.popctl button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 16px;font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.leg span{display:flex;align-items:center;gap:7px;font-weight:700;font-size:16px}
+.leg span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--pink)}
+.popin p{margin:10px 0 0;font-size:17px;line-height:1.45}
+.popin .bron{color:var(--muted);font-size:14px}
+.popin a{color:var(--pink)}
+.lvl{display:inline-block;margin-top:10px;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;border:1.5px solid var(--pink);color:var(--pink)}
+.lvl.s{background:var(--pink);color:var(--on-pink)}.lvl.g{border-color:var(--far);color:var(--muted)}
 .dots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}
 .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--pink)}
@@ -226,8 +244,22 @@ ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(
       <button id="fnext" aria-label="Volgende houding">&rsaquo;</button>
     </div>
   </div>
+  <button class="spierbtn" id="anatBtn" aria-haspopup="dialog">Welke spieren werken?</button>
   <section class="sec"><h2>Zo doe je het</h2><ol class="steps" id="stappen"></ol><div id="notas"></div></section>
   <section class="sec" id="trackSec"><h2>Timer</h2><div class="track" id="track"></div></section>
+</div>
+<div class="pop" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="popT">
+  <div class="popin">
+    <div class="pophead"><h2 id="popT"></h2><button id="popX" aria-label="Sluit de spierweergave">&times;</button></div>
+    <canvas id="c3" aria-label="Draaibare, vereenvoudigde romp met de werkende spieren in roze"></canvas>
+    <div class="popctl"><button id="vVoor">Voor</button><span><b id="popView"></b> · sleep om te draaien</span><button id="vAchter">Achter</button></div>
+    <div class="leg" id="popLeg"></div>
+    <span class="lvl" id="anatLvl"></span>
+    <p class="bron">Sterk: gemeten bij deze oefening zelf. Deels: gemeten bij een verwante beweging.</p>
+    <p id="anatTxt"></p>
+    <p class="bron" id="anatSrc"></p>
+    <p class="bron">Vereenvoudigd model: het toont waar iets ligt, niet de exacte vorm.</p>
+  </div>
 </div>
 <div class="bottom" id="exbar" hidden><div><button class="ghost" id="vorige" aria-label="Vorige oefening">&lsaquo;</button><button class="primary" id="klaar">Markeer als gedaan</button><button class="ghost" id="volgende" aria-label="Volgende oefening">&rsaquo;</button></div></div>
 
@@ -255,51 +287,51 @@ const K_SIDE={head:[203,158],neck:[193,157],shN:[184,155],shF:[186,154],mid:[148
 const K_TOPL={head:[196,74],neck:[186,82],shN:[180,98],shF:[170,78],mid:[146,100],hipN:[110,110],hipF:[110,90],elN:[212,84],haN:[240,62],elF:[190,56],haF:[216,34],knN:[142,113],anN:[100,113],toN:[86,113],knF:[142,87],anF:[100,87],toF:[86,87],tw:22};
 const K_MAT='<rect x="60" y="14" width="206" height="172" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="68" y="30">van bovenaf gezien</text>';
 const EX=[
-{id:1,dose:[['4','sets'],['20','herhalingen']],name:'Bekkenkanteling op handen en knieën',short:'Bekken',freq:'Elke dag',sets:4,chips:['4 × 20 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
+{id:1,anat:{cam:[205, 1.45, 128],view:'rug',hot:['es','mf','gm'],box:[30,62,150,170],lvl:'d',labels:[['lange rugspieren',33,84,'start',70,87,96,100],['diepe rugspieren',173,118,'end',136,121,117,134],['bilspieren',173,226,'end',158,218,146,192]],txt:'Bij het kantelen naar hol werken je rugspieren, bij het kantelen naar bol je buik- en bilspieren. Een meting op handen en knieën toont dat de stand van je bekken bepaalt welke van die spieren werken, maar ze gebeurde bij een andere oefening.',src:[['PubMed 20103401','https://pubmed.ncbi.nlm.nih.gov/20103401/'],['PubMed 28289581','https://pubmed.ncbi.nlm.nih.gov/28289581/']]},dose:[['4','sets'],['20','herhalingen']],name:'Bekkenkanteling op handen en knieën',short:'Bekken',freq:'Elke dag',sets:4,chips:['4 × 20 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
  frames:[{p:P(Q,{mid:[132,112]}),label:'Start: handen onder schouders, knieën onder heupen, kin in'},
   {p:P(Q,{mid:[130,127],hipN:[112,113],hipF:[116,112]}),label:'Bekken naar voren: onderrug hol',extra:arrow('M92 93A26 26 0 0 1 138 95'),hot:['pelvis'],hold:1500},
   {p:P(Q,{mid:[130,95],hipN:[113,119],hipF:[117,118]}),label:'Bekken naar achteren: onderrug rond',extra:arrow('M138 84A26 26 0 0 0 92 86'),hot:['pelvis'],hold:1500}],
  steps:['Kom op handen en knieën.','Zet je handen onder je schouders en je knieën onder je heupen.','Maak een lichte dubbele kin.','Kantel je bekken naar voren tot je onderrug hol staat.','Kantel daarna terug en verder naar achteren tot je onderrug bol staat.','Blijf rustig wisselen tussen hol en bol.'],
  let:'Alleen je bekken beweegt. Je bovenrug blijft stil.'},
-{id:2,dose:[['2','sets'],['10','herhalingen']],name:'Been strekken op handen en knieën',short:'Been strekken',freq:'Elke dag',sets:2,chips:['2 × 10 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
+{id:2,anat:{cam:[200, 1.5, 150],view:'rug',hot:['mf','gm'],box:[40,84,140,159],lvl:'s',labels:[['diepe rugspier',43,100,'start',72,103,102,122],['grote bilspier',173,236,'end',158,228,146,192]],txt:'Bij het optillen van één been werken vooral de grote bilspier en de diepe rugspier aan de kant van dat been. Je schuine buikspieren helpen mee om je romp stil te houden.',src:[['PMC2213547','https://pmc.ncbi.nlm.nih.gov/articles/PMC2213547/'],['PubMed 18560185','https://pubmed.ncbi.nlm.nih.gov/18560185/'],['PMC5088159','https://pmc.ncbi.nlm.nih.gov/articles/PMC5088159']]},dose:[['2','sets'],['10','herhalingen']],name:'Been strekken op handen en knieën',short:'Been strekken',freq:'Elke dag',sets:2,chips:['2 × 10 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
  frames:[{p:Q,label:'Start: op handen en knieën, lichte dubbele kin'},
   {p:P(Q,{knN:[66,116],anN:[22,117],toN:[8,122]}),label:'Eén been gestrekt naar achteren',extra:arrow('M64 94H22'),hot:['legN'],hold:1500},
   {p:Q,label:'Been terug neer'},
   {p:P(Q,{knF:[70,115],anF:[26,116],toF:[12,121]}),label:'Nu het andere been',extra:arrow('M64 93H22'),hot:['legF'],hold:1500}],
  steps:['Kom op handen en knieën, met een lichte dubbele kin.','Zet je handen onder je schouders en je knieën onder je heupen.','Strek één been naar achteren en til het op. Je onderrug blijft vlak.','Zet het been terug neer en doe hetzelfde met het andere been.'],
  let:'Je rug blijft recht. Bekken, romp en nek bewegen niet mee.'},
-{id:3,dose:[['2','sets'],['20','herhalingen']],name:'Knieën kantelen in ruglig',short:'Knieën kantelen',freq:'Elke dag',sets:2,chips:['2 × 20 herhalingen'],vb:'20 18 252 164',props:MAT,thumb:1,
+{id:3,anat:{cam:[35, 1.45, 128],view:'buik',hot:['ob'],box:[30,50,150,170],lvl:'d',labels:[['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'Bij het draaien van je romp werken vooral je schuine buikspieren. Dat is gemeten bij staand draaien. Voor deze liggende oefening zelf is geen meting gevonden.',src:[['PMC4793016','https://pmc.ncbi.nlm.nih.gov/articles/PMC4793016/'],['PubMed 8817776','https://pubmed.ncbi.nlm.nih.gov/8817776/']]},dose:[['2','sets'],['20','herhalingen']],name:'Knieën kantelen in ruglig',short:'Knieën kantelen',freq:'Elke dag',sets:2,chips:['2 × 20 herhalingen'],vb:'20 18 252 164',props:MAT,thumb:1,
  frames:[{p:TOP,label:'Start: op je rug, knieën geplooid en tegen elkaar',extra:KNEES},
   {p:TOPL,label:'Knieën samen naar één kant',extra:arrow('M240 100Q250 124 236 144'),hot:['legN','legF'],hold:1500},
   {p:TOP,label:'Terug naar het midden',extra:KNEES},
   {p:mirror(TOPL),label:'Dan naar de andere kant',extra:arrow('M240 100Q250 76 236 56'),hot:['legN','legF'],hold:1500}],
  steps:['Lig op je rug en plooi je knieën.','Houd je knieën tegen elkaar. Laat ze samen zo ver als het gaat naar één kant zakken en blijf daar even.','Breng je knieën terug naar het midden.','Doe hetzelfde naar de andere kant.'],
  let:'Je schouders blijven plat liggen.',tip:'Kleinere bewegingen, maar iets sneller.'},
-{id:4,dose:[['1','set'],['10','herhalingen']],name:'Slump op de stoel',short:'Slump',freq:'Elke dag',sets:1,chips:['1 × 10 herhalingen'],vb:'40 2 240 178',props:FLOOR+CHAIR,thumb:1,
+{id:4,anat:{cam:[158, 1.2, 176],view:'zenuw',hot:['nerve'],box:[40,90,140,159],lvl:'s',labels:[['zenuwwortels',43,118,'start',74,121,112,146],['heupzenuw',173,200,'end',156,203,143,206]],txt:'Dit is geen spieroefening. Je laat de zenuw die van je onderrug naar je been loopt zachtjes heen en weer glijden.',src:[['PubMed 30590849','https://pubmed.ncbi.nlm.nih.gov/30590849/']]},dose:[['1','set'],['10','herhalingen']],name:'Slump op de stoel',short:'Slump',freq:'Elke dag',sets:1,chips:['1 × 10 herhalingen'],vb:'40 2 240 178',props:FLOOR+CHAIR,thumb:1,
  frames:[{p:SIT,label:'Start: handen achter je rug, ingezakt, kin naar je borst'},
   {p:P(SIT,{shN:[131,43],shF:[134,42],mid:[121,76],neck:[134,35],head:[139,21],elN:[113,70],haN:[111,100],elF:[117,69],haF:[116,99],anN:[210,110],toN:[216,95]}),label:'Been strekken, hoofd omhoog, romp wat rechter',hot:['legN','head','torso'],hold:1700},
   {p:SIT,label:'Terug inzakken, kin naar je borst'}],
  steps:['Ga op een stoel of kruk zitten.','Houd je handen samen achter je rug. Laat je onderrug inzakken en je kin naar je borst gaan.','Strek één been, til tegelijk je hoofd op en trek je romp wat rechter.','Laat je hoofd weer naar voren zakken en til daarbij je voet op.','Herhaal.'],
  tip:'Blijf binnen je pijngrens.'},
-{id:5,dose:[['2','sets'],['5','herhalingen'],['10','seconden vasthouden']],name:'Knieën zwevend',short:'Zweven',freq:'Om de dag',sets:2,chips:['2 × 5 herhalingen','10 seconden vasthouden'],vb:'0 62 320 118',props:FLOOR,thumb:1,hold:10,reps:5,
+{id:5,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'In deze houding, met je knieën van de grond, spande de buikwand het sterkst aan van vijf gemeten houdingen. Je buikspieren houden je romp stil.',src:[['PubMed 35998419','https://pubmed.ncbi.nlm.nih.gov/35998419/'],['PMC9551037','https://pmc.ncbi.nlm.nih.gov/articles/PMC9551037']]},dose:[['2','sets'],['5','herhalingen'],['10','seconden vasthouden']],name:'Knieën zwevend',short:'Zweven',freq:'Om de dag',sets:2,chips:['2 × 5 herhalingen','10 seconden vasthouden'],vb:'0 62 320 118',props:FLOOR,thumb:1,hold:10,reps:5,
  frames:[{p:QT,label:'Start: rug vlak, tenen op de vloer'},
   {p:P(QT,{knN:[114,151],knF:[120,151],hipN:[114,110],hipF:[118,109],anN:[74,150],anF:[80,150],mid:[147,105]}),label:'Knieën 3 cm omhoog en 10 seconden blijven',extra:'<path d="M140 154V169" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="146" y="166" style="fill:var(--ink)">3 cm</text>',hot:['legN','legF'],hold:2600}],
  steps:['Kom op handen en knieën: handen onder je schouders, knieën onder je heupen.','Maak je rug vlak, als een tafelblad.','Zet je tenen op de vloer.','Til je knieën 3 centimeter op en blijf 10 seconden zo.']},
-{id:6,dose:[['2','sets'],['10','per kant'],['20–30','seconden rust']],name:'Deadbug',short:'Deadbug',freq:'Om de dag',sets:2,chips:['2 × 10 per kant','Rust 20 tot 30 seconden'],vb:'0 72 320 108',props:FLOOR.replace(/170\.5/g,'165'),thumb:1,rest:30,
+{id:6,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'Je buikspieren houden je bekken stil terwijl je arm en been zakken.',src:[['PubMed 11689975','https://pubmed.ncbi.nlm.nih.gov/11689975/']]},dose:[['2','sets'],['10','per kant'],['20–30','seconden rust']],name:'Deadbug',short:'Deadbug',freq:'Om de dag',sets:2,chips:['2 × 10 per kant','Rust 20 tot 30 seconden'],vb:'0 72 320 108',props:FLOOR.replace(/170\.5/g,'165'),thumb:1,rest:30,
  frames:[{p:DB0,label:'Start: op je rug, benen op 90°, armen naar het plafond'},
   {p:P(DB0,{elN:[47,148],haN:[15,146],knN:[196,160],anN:[240,161],toN:[246,147]}),label:'Rechterarm en rechterbeen traag laten zakken',hot:['armN','legN'],hold:1500},
   {p:DB0,label:'Terug omhoog, je bekken blijft stil'},
   {p:P(DB0,{elF:[47,146],haF:[15,144],knF:[196,158],anF:[240,159],toF:[246,145]}),label:'Nu de andere kant',hot:['armF','legF'],hold:1500}],
  steps:['Lig op je rug en houd je bekken stil.','Til je benen één voor één op tot heupen en knieën 90° maken. Strek je armen naar het plafond.','Laat je rechterbeen en je rechterarm traag naar de vloer zakken en breng ze terug omhoog.','Doe hetzelfde aan de andere kant.'],
  let:'Je bekken beweegt geen moment.'},
-{id:7,dose:[['2','sets'],['10','herhalingen']],name:'Uitvalspas met draai',short:'Uitvalspas',freq:'Om de dag',sets:2,chips:['2 × 10 herhalingen'],vb:'40 -42 240 222',props:FLOOR,thumb:2,
+{id:7,anat:{cam:[30, 1.1, 152],view:'buik',hot:['quad','ob'],box:[28,70,158,180],lvl:'d',labels:[['schuine buikspieren',31,84,'start',66,87,74,112],['dijspieren',31,236,'start',56,232,76,222]],txt:'De stap naar voren doet je dijspieren en bilspieren werken, het draaien van je romp je schuine buikspieren. Beide zijn apart gemeten, de combinatie in één oefening niet.',src:[['PMC5909019','https://pmc.ncbi.nlm.nih.gov/articles/PMC5909019'],['PMC3537460','https://pmc.ncbi.nlm.nih.gov/articles/PMC3537460'],['PMC4793016','https://pmc.ncbi.nlm.nih.gov/articles/PMC4793016/']]},dose:[['2','sets'],['10','herhalingen']],name:'Uitvalspas met draai',short:'Uitvalspas',freq:'Om de dag',sets:2,chips:['2 × 10 herhalingen'],vb:'40 -42 240 222',props:FLOOR,thumb:2,
  frames:[{p:ST,label:'Start: voeten op heupbreedte, handen op je buik'},
   {p:LU,label:'Ver uitstappen, beide knieën ongeveer 90°',hot:['legN','legF'],hold:1300},
   {p:P(LU,{shN:[140,46],shF:[164,44],tw:28,elN:[128,76],haN:[152,90],elF:[174,74],haF:[162,90]}),label:'Romp draaien naar de kant van je voorste been',extra:arrow('M190 52Q154 72 118 54'),hot:['torso','armN','armF'],hold:1500},
   {p:LU,label:'Terug naar voren draaien'},
   {p:ST,label:'Terugstappen en van been wisselen'}],
  steps:['Sta met je voeten op heupbreedte en leg je handen op je buik.','Stap ver naar voren tot beide knieën ongeveer 90° geplooid zijn.','Blijf rechtop en draai je bovenlichaam naar de kant van je voorste been.','Draai terug naar voren en stap terug.','Wissel van been en herhaal.']},
-{id:8,dose:[['2','rondes'],['3','richtingen'],['10','seconden per richting']],name:'Lang uitstrekken op de knieën',short:'Uitstrekken',freq:'Elke dag',since:'2026-12-14',sets:2,chips:['2 rondes · 3 × 10 seconden'],vb:'70 72 208 173',props:FLOOR,thumb:0,hold:10,
+{id:8,anat:{cam:[205, 1.25, 106],view:'rug',hot:['lat','es'],box:[22,24,176,200],lvl:'d',labels:[['brede rugspier',25,164,'start',52,156,74,120],['lange rugspieren',191,186,'end',168,178,116,152]],txt:'Bij diep voorover buigen ontspannen je lange rugspieren en worden ze gerekt. Dat is gemeten bij staand buigen. Dat ook je brede rugspier mee rekt, komt uit oefengidsen, niet uit een studie.',src:[['PubMed 18400517','https://pubmed.ncbi.nlm.nih.gov/18400517/']]},dose:[['2','rondes'],['3','richtingen'],['10','seconden per richting']],name:'Lang uitstrekken op de knieën',short:'Uitstrekken',freq:'Elke dag',since:'2026-12-14',sets:2,chips:['2 rondes · 3 × 10 seconden'],vb:'70 72 208 173',props:FLOOR,thumb:0,hold:10,
  frames:[{p:K_SIDE,label:'Recht vooruit: rug lang, gezicht naar de grond, 10 seconden',hot:['armN','armF','torso'],hold:2600},
   {p:K_TOPL,vb:'50 6 226 188',props:K_MAT,label:'Schuin naar links vooruit, 10 seconden',extra:arrow('M252 96Q256 76 246 60'),hot:['armN','armF','torso'],hold:2000},
   {p:mirror(K_TOPL),vb:'50 6 226 188',props:K_MAT,label:'Schuin naar rechts vooruit, 10 seconden',extra:arrow('M252 104Q256 124 246 140'),hot:['armN','armF','torso'],hold:2000}],
@@ -309,6 +341,80 @@ const EX=[
 const ALT=[5,6,7];
 const daily=k=>EX.filter(e=>e.freq==='Elke dag'&&(!e.since||k>=e.since));
 
+/* Spierweergave in 3D: een eenvoudige, neutrale romp als lijntekening die je kunt ronddraaien; werkende spieren in roze */
+const D=Math.PI/180,PHI=12*D,CP=Math.cos(PHI),SP=Math.sin(PHI);
+const PROF=[[8,13,12],[22,14,13],[36,60,20],[60,56,26],[92,50,25],[130,44,22],[165,54,27],[190,52,26]];
+function prof(y){const P=PROF;if(y<=P[0][0])return[P[0][1],P[0][2]];for(let i=0;i<P.length-1;i++)if(y<=P[i+1][0]){let t=(y-P[i][0])/(P[i+1][0]-P[i][0]);t=t*t*(3-2*t);return[P[i][1]+(P[i+1][1]-P[i][1])*t,P[i][2]+(P[i+1][2]-P[i][2])*t];}return[P[P.length-1][1],P[P.length-1][2]];}
+/* punt op het oppervlak: k = 't' romp, 'l' of 'r' dij; th = hoek rond de as (0 = voor, pi = achter) */
+function surf(k,th,y){
+  if(k==='t'){const r=prof(y);return[r[0]*Math.sin(th),y,r[1]*Math.cos(th),Math.sin(th)/r[0],Math.cos(th)/r[1]];}
+  const u=Math.max(0,(y-188)/62),rx=25-4*u,rz=24-4*u;return[(k==='l'?-27:27)+rx*Math.sin(th),y,rz*Math.cos(th),Math.sin(th)/rx,Math.cos(th)/rz];
+}
+const sh=t=>Math.sqrt(Math.max(0,Math.min(1,5*t,5*(1-t)))),lens=t=>Math.pow(Math.sin(Math.PI*Math.max(0,Math.min(1,t))),.7);
+const pair=f=>[f(1),f(-1)];
+const M3={
+  ra:pair(z=>({k:'t',c:t=>z*9*D,hw:t=>7.5*D*sh(t),y0:64,y1:174,op:1})),
+  ob:pair(z=>({k:'t',c:t=>z*(54-10*t)*D,hw:t=>20*D*sh(t),y0:92,y1:172,op:.7})),
+  es:pair(z=>({k:'t',c:t=>Math.PI+z*9.5*D,hw:t=>6.5*D*sh(t),y0:44,y1:166,op:.5})),
+  mf:pair(z=>({k:'t',c:t=>Math.PI+z*4.4*D,hw:t=>3.8*D*lens(t),y0:104,y1:170,op:1})),
+  lat:pair(z=>({k:'t',c:t=>Math.PI+z*(54-30*t)*D,hw:t=>(27-14*t)*D*sh(t),y0:62,y1:152,op:.75})),
+  gm:pair(z=>({k:'t',c:t=>Math.PI+z*34*D,hw:t=>27*D*lens(t),y0:150,y1:192,op:.9})),
+  quad:[{k:'l',c:t=>0,hw:t=>62*D*sh(t),y0:196,y1:248,op:.9},{k:'r',c:t=>0,hw:t=>62*D*sh(t),y0:196,y1:248,op:.9}],
+  nerve:[{line:[['t',Math.PI-4*D,138],['t',Math.PI-14*D,152]]},{line:[['t',Math.PI-4*D,147],['t',Math.PI-15*D,158]]},{line:[['t',Math.PI-4*D,156],['t',Math.PI-16*D,163]]},
+    {line:[['t',Math.PI-14*D,154],['t',Math.PI-26*D,168],['t',Math.PI-36*D,180],['t',Math.PI-38*D,190],['r',Math.PI-8*D,200],['r',Math.PI-4*D,214],['r',Math.PI,230],['r',Math.PI,249]]}]
+};
+const V={a:0,zoom:1,cy:130,ex:null,raf:0};
+function draw3(){
+  if(!V.ex)return;
+  const cv=$('#c3'),dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
+  const ca=Math.cos(V.a),sa=Math.sin(V.a),s=H/250*V.zoom;
+  const pr=p=>{const X=p[0]*ca+p[2]*sa,Z=-p[0]*sa+p[2]*ca;return[W/2+X*s,H/2+((p[1]-V.cy)*CP+Z*SP)*s,(-p[3]*sa+p[4]*ca)>0];};
+  const PINK='255,31,143',front=[],back=[],lines=[];
+  V.ex.anat.hot.forEach(k=>(M3[k]||[]).forEach(pa=>{
+    if(pa.line){lines.push(pa.line.map(q=>pr(surf(q[0],q[1],q[2]))));return;}
+    const NY=14,NT=6;
+    for(let i=0;i<NY;i++)for(let j=0;j<NT;j++){
+      const q=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]].map(c=>{const t=c[0]/NY;return pr(surf(pa.k,pa.c(t)+pa.hw(t)*(-1+2*c[1]/NT),pa.y0+(pa.y1-pa.y0)*t));});
+      const tm=(i+.5)/NY,m=pr(surf(pa.k,pa.c(tm)+pa.hw(tm)*(-1+2*(j+.5)/NT),pa.y0+(pa.y1-pa.y0)*tm));
+      (m[2]?front:back).push([q,pa.op]);
+    }}));
+  const fill=(arr,al)=>arr.forEach(x=>{g.beginPath();x[0].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();const k=al*x[1],c='rgb('+Math.round(19+(255-19)*k)+','+Math.round(19+(31-19)*k)+','+Math.round(22+(143-22)*k)+')';g.fillStyle=c;g.strokeStyle=c;g.lineWidth=.8;g.fill();g.stroke();});
+  const ring=(k,y,want,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let on=false;for(let i=0;i<=48;i++){const th=i/48*2*Math.PI,p=pr(surf(k,th,y)),mid=pr(surf(k,th+Math.PI/48,y));if(on)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1]);on=mid[2]===want;}g.stroke();};
+  const RINGS=[['t',36],['t',60],['t',92],['t',130],['t',165],['t',190],['l',215],['l',249],['r',215],['r',249]];
+  fill(back,.14);
+  RINGS.forEach(r=>ring(r[0],r[1],false,'#2F2F38',1));
+  lines.forEach(L=>{for(let i=0;i<L.length-1;i++)if(!L[i][2]){g.strokeStyle='rgba('+PINK+',.2)';g.lineWidth=4;g.beginPath();g.moveTo(L[i][0],L[i][1]);g.lineTo(L[i+1][0],L[i+1][1]);g.stroke();}});
+  fill(front,.95);
+  RINGS.forEach(r=>ring(r[0],r[1],true,'#666672',1.2));
+  /* ruggengraat (achter) en navel (voor) als oriëntatie */
+  g.strokeStyle='#666672';g.lineWidth=1.6;g.setLineDash([3,6]);g.beginPath();let on=false;for(let y=24;y<=168;y+=6){const p=pr(surf('t',Math.PI,y));if(p[2]){on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=true;}}g.stroke();g.setLineDash([]);
+  const nv=pr(surf('t',0,150));if(nv[2]){g.beginPath();g.arc(nv[0],nv[1],2.6*V.zoom,0,7);g.stroke();}
+  lines.forEach(L=>{for(let i=0;i<L.length-1;i++)if(L[i][2]){g.strokeStyle='rgb('+PINK+')';g.lineWidth=5;g.beginPath();g.moveTo(L[i][0],L[i][1]);g.lineTo(L[i+1][0],L[i+1][1]);g.stroke();}});
+  /* omtrek */
+  g.strokeStyle='#F3F3F6';g.lineWidth=3;
+  const sil=(k,y0,y1)=>{[-1,1].forEach(sd=>{g.beginPath();for(let y=y0;y<=y1;y+=3){const c=surf(k,0,y),e=surf(k,Math.PI/2,y),cx=(c[0]+surf(k,Math.PI,y)[0])/2,rx=e[0]-cx,rz=c[2],w=Math.sqrt(rx*rx*ca*ca+rz*rz*sa*sa),X=cx*ca+sd*w,Z=-cx*sa;const px=W/2+X*s,py=H/2+((y-V.cy)*CP+Z*SP)*s;y===y0?g.moveTo(px,py):g.lineTo(px,py);}g.stroke();});};
+  (sa>0?['r','l']:['l','r']).forEach(k=>sil(k,192,250));sil('t',8,190);
+  const c=Math.cos(V.a);$('#popView').textContent=c>.55?'voorkant':c<-.55?'achterkant':'zijkant';
+}
+function tween3(to,ms){
+  cancelAnimationFrame(V.raf);const fr={a:V.a,zoom:V.zoom,cy:V.cy},t0=performance.now();
+  if(reduce||!ms){Object.assign(V,to);draw3();return;}
+  (function st(now){let t=Math.min(1,(now-t0)/ms);t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;V.a=fr.a+(to.a-fr.a)*t;V.zoom=fr.zoom+(to.zoom-fr.zoom)*t;V.cy=fr.cy+(to.cy-fr.cy)*t;draw3();if(t<1&&!$('#pop').hidden)V.raf=requestAnimationFrame(st);})(t0);
+}
+function openPop(){
+  const e=cur,a=e.anat;V.ex=e;$('#pop').hidden=false;document.body.style.overflow='hidden';
+  $('#popT').textContent=e.name;
+  $('#popLeg').innerHTML=a.labels.map(l=>'<span>'+l[0]+'</span>').join('');
+  const L=$('#anatLvl');L.className='lvl '+a.lvl;L.textContent={s:'Sterk onderbouwd',d:'Deels onderbouwd',g:'Geen studie gevonden'}[a.lvl];
+  $('#anatTxt').textContent=a.txt;
+  $('#anatSrc').innerHTML=a.src.length?'Bron: '+a.src.map(x=>'<a href="'+x[1]+'" target="_blank" rel="noopener">'+x[0]+'</a>').join(' · '):'';
+  const to={a:a.cam[0]*D,zoom:a.cam[1],cy:a.cam[2]};
+  Object.assign(V,{a:to.a-150*D,zoom:.92,cy:128});draw3();setTimeout(()=>tween3(to,1500),350);
+  $('#popX').focus();
+}
+function closePop(){if($('#pop').hidden)return;cancelAnimationFrame(V.raf);$('#pop').hidden=true;document.body.style.overflow='';V.ex=null;const b=$('#anatBtn');if(b&&!$('#ex').hidden)b.focus();}
 /* Figuur: lijntekening met één lijndikte; het deel dat beweegt is roze */
 const f1=n=>n.toFixed(1),xy=q=>f1(q[0])+','+f1(q[1]);
 function fig(p,hot){
@@ -495,12 +601,14 @@ function showEx(id){
   $('#stappen').innerHTML=e.steps.map(s=>'<li><span>'+s+'</span></li>').join('');
   $('#notas').innerHTML=(e.let?'<div class="box"><b>Let op</b>'+e.let+'</div>':'')+(e.tip?'<div class="box tip"><b>Tip</b>'+e.tip+'</div>':'');
   $('#vorige').disabled=id===1;$('#vorige').style.opacity=id===1?.4:1;
+  closePop();
   renderTrack();startAnim(e);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(x){}
 }
 let view='home';
 function rerender(){if(view==='ex'){if(!T)renderTrack();}else renderHome();}
 function route(){
+  closePop();
   const m=/^#oefening-([1-8])$/.exec(location.hash);view=m?'ex':'home';
   $('#home').hidden=!!m;$('#ex').hidden=!m;$('#exbar').hidden=!m;
   if(m)showEx(+m[1]);else{stopAnim();stopTimer();renderHome();}
@@ -509,6 +617,19 @@ function route(){
 const go=h=>{if(location.hash===h)route();else location.hash=h;};
 $('#groepen').onclick=ev=>{const k=ev.target.closest('[data-tick]');if(k){const e=EX[k.dataset.tick-1];setDone(e.id,done(e.id)>=e.sets?0:e.sets);renderHome();return;}const c=ev.target.closest('[data-id]');if(c)go('#oefening-'+c.dataset.id);};
 $('#terug').onclick=()=>go('#vandaag');
+$('#anatBtn').onclick=openPop;
+$('#popX').onclick=closePop;
+$('#pop').onclick=ev=>{if(ev.target===$('#pop'))closePop();};
+addEventListener('keydown',ev=>{if(ev.key==='Escape')closePop();});
+addEventListener('resize',()=>draw3());
+$('#vVoor').onclick=()=>tween3({a:Math.round((V.a-25*D)/(2*Math.PI))*2*Math.PI+25*D,zoom:V.zoom,cy:V.cy},700);
+$('#vAchter').onclick=()=>tween3({a:Math.round((V.a-205*D)/(2*Math.PI))*2*Math.PI+205*D,zoom:V.zoom,cy:V.cy},700);
+(function(){const cv=$('#c3');let x0=null;
+  cv.addEventListener('pointerdown',e=>{x0=e.clientX;cancelAnimationFrame(V.raf);try{cv.setPointerCapture(e.pointerId);}catch(x){}});
+  cv.addEventListener('pointermove',e=>{if(x0===null)return;V.a+=(e.clientX-x0)*.012;x0=e.clientX;draw3();});
+  ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{x0=null;}));
+  cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){V.a+=(e.key==='ArrowLeft'?-1:1)*12*D;draw3();e.preventDefault();}});cv.tabIndex=0;
+})();
 $('#klaar').onclick=()=>{setDone(cur.id,done(cur.id)>=cur.sets?0:cur.sets);stopTimer();renderTrack();};
 $('#vorige').onclick=()=>cur.id>1&&go('#oefening-'+(cur.id-1));
 $('#volgende').onclick=()=>go(cur.id<EX.length?'#oefening-'+(cur.id+1):'#vandaag');
