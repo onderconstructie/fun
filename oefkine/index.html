@@ -503,7 +503,9 @@ function instInit(){
   if(!top||window.claude||alone||!/^https?:$/.test(location.protocol))return;
   let t=0;try{t=+localStorage.getItem(KEY+'-inst')||0;}catch(e){}
   if(Date.now()-t<3*864e5)return;
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instOn=true;$('#instBtn').hidden=false;instShow();});
+  const T0=$('#instTxt').textContent;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instOn=true;$('#instBtn').hidden=false;$('#instTxt').textContent=T0;instShow();});
+  instOn=true;$('#instBtn').hidden=true;$('#instTxt').textContent='Tik rechtsboven op de drie puntjes en kies "App installeren" of "Toevoegen aan startscherm".';instShow();
   addEventListener('appinstalled',()=>{instOn=false;instShow();});
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){instOn=true;$('#instBtn').hidden=true;$('#instTxt').textContent='Tik in Safari op het deel-icoon en kies "Zet op beginscherm".';instShow();}
 }
