@@ -244,13 +244,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .chips span{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px;font-weight:700}
 .chips span:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .figure{background:var(--stage);border:0;border-radius:20px;padding:10px 10px 12px}
-.figure svg{display:block;width:100%;height:200px}
+#stage{display:block;width:100%;height:200px}
 svg text{font:700 11px var(--body);fill:var(--muted)}
 #flabel{height:4.1em;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17.5px;line-height:1.3;padding:0 6px}
 .ctrl{display:flex;gap:8px;justify-content:center;align-items:center}
 .ctrl button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-width:54px;min-height:46px;padding:6px 14px;font-weight:700}
-.spierbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;background:var(--panel2);border:0;color:var(--ink);border-radius:999px;min-height:52px;padding:8px 18px;font:700 17px/1.2 var(--body)}
-.spierbtn i{font-style:normal;color:var(--muted);font-size:20px;line-height:1}
+.stagebtn{display:block;position:relative;width:100%;background:none;border:0;padding:0;border-radius:14px;cursor:pointer}
+.spierhint{position:absolute;top:2px;right:2px;display:flex;align-items:center;gap:6px;background:rgba(255,31,143,.13);border:1px solid rgba(255,31,143,.32);color:#FFC6E2;border-radius:999px;padding:5px 10px 5px 8px;font:700 14px/1 var(--body)}
+.spierhint svg{display:block}
+.spierhint i{font-style:normal;color:var(--pink);font-size:17px;line-height:.8}
 .pop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:flex;align-items:flex-end;justify-content:center}
 .popin{background:var(--stage);border-radius:22px 22px 0 0;width:100%;max-width:560px;height:92%;overflow:auto;padding:14px 16px 24px}
 .pophead{min-height:58px}
@@ -308,7 +310,10 @@ ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(
   <div class="chips" id="chips"></div>
   <div class="dose" id="dose"></div>
   <div class="figure">
-    <svg id="stage" role="img" aria-label="Getekend figuurtje dat de oefening voordoet"></svg>
+    <button class="stagebtn" id="anatBtn" aria-haspopup="dialog" aria-label="Toon welke spieren bij deze oefening werken">
+      <svg id="stage" aria-hidden="true"></svg>
+      <span class="spierhint"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--pink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v2.5Q9 6 6.5 6.5T4.2 9.5L5 15q.5 3 1.5 6"/><path d="M15 2v2.5Q15 6 17.5 6.5T19.8 9.5L19 15q-.5 3-1.5 6"/></svg>spieren<i aria-hidden="true">&rsaquo;</i></span>
+    </button>
     <div id="flabel"></div>
     <div class="dots" id="fdots"></div>
     <div class="ctrl">
@@ -317,7 +322,6 @@ ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(
       <button id="fnext" aria-label="Volgende houding">&rsaquo;</button>
     </div>
   </div>
-  <button class="spierbtn" id="anatBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--pink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v2.5Q9 6 6.5 6.5T4.2 9.5L5 15q.5 3 1.5 6"/><path d="M15 2v2.5Q15 6 17.5 6.5T19.8 9.5L19 15q-.5 3-1.5 6"/><path d="M12 8v8" stroke-dasharray="1.5 3"/></svg>Welke spieren werken?<i aria-hidden="true">&rsaquo;</i></button>
   <section class="sec"><h2>Zo doe je het</h2><ol class="steps" id="stappen"></ol><div id="notas"></div></section>
   <section class="sec" id="trackSec"><h2>Timer</h2><div class="track" id="track"></div></section>
 </div>
@@ -760,6 +764,11 @@ $('#vAchter').onclick=()=>tween3({a:Math.round((V.a-205*D)/(2*Math.PI))*2*Math.P
 $('#klaar').onclick=()=>{setDone(cur.id,done(cur.id)>=cur.sets?0:cur.sets);stopTimer();renderTrack();};
 $('#vorige').onclick=()=>{const i=ORDER.indexOf(cur.id);if(i>0)go('#oefening-'+ORDER[i-1]);};
 $('#volgende').onclick=()=>{const i=ORDER.indexOf(cur.id);go(i<ORDER.length-1?'#oefening-'+ORDER[i+1]:'#vandaag');};
+/* Vegen in een oefening: naar links is de volgende, naar rechts de vorige */
+(function(){let sx=0,sy=0,st=0,one=false;const ex=$('#ex');
+  ex.addEventListener('touchstart',e=>{one=e.touches.length===1;const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();},{passive:true});
+  ex.addEventListener('touchend',e=>{if(!one||!cur)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;$(dx<0?'#volgende':'#vorige').click();},{passive:true});
+})();
 addEventListener('hashchange',route);route();initCloud();
 /* Oefkine is een gewone pagina: een vroegere offline-werker van precies deze map wordt opgeruimd, niets anders */
 (function(){let top=false;try{top=window.top===window.self;}catch(e){}
