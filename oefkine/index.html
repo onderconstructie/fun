@@ -287,10 +287,18 @@ ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(
 .sets button{width:54px;height:54px;border-radius:50%;border:2px solid var(--far);background:none;font:900 24px/1 var(--display)}
 .sets button.on{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
 .sets span{color:var(--muted);font-size:15px}
-.timer{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
-#tnum{grid-row:span 2;font:900 76px/.9 var(--display);color:var(--pink);font-variant-numeric:tabular-nums;min-width:78px;text-align:center}
-#tlab{color:var(--muted);font-size:15px}
-.timer button{border:2px solid var(--pink);color:var(--pink);background:none;border-radius:12px;font-weight:700;min-height:48px;padding:8px 12px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.tmhead{min-height:86px;display:flex;flex-direction:column;justify-content:center}
+.tmhead b{display:block;font:900 32px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.tmhead span{display:block;color:var(--muted);font-size:15.5px;line-height:1.35;margin-top:7px}
+.tmring{position:relative;width:240px;height:240px;max-width:100%}
+.tmring svg{display:block;width:100%;height:100%}
+.tmc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tmc b{font:900 104px/.82 var(--display);font-variant-numeric:tabular-nums}
+.tmc span{font:700 13px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:10px;min-height:13px}
+.tm[data-s="hold"] .tmc b,.tm[data-s="done"] .tmc b{color:var(--pink)}
+.tm[data-s="hold"] .tmhead b{color:var(--pink)}
+.tm[data-s="prep"] #tbtn,.tm[data-s="hold"] #tbtn,.tm[data-s="pauze"] #tbtn,.tm[data-s="rust"] #tbtn{background:none;border:2px solid var(--far);color:var(--ink)}
 .holds{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:15px}
 .holds i{width:14px;height:14px;border-radius:50%;border:2px solid var(--far)}
 .holds i.on{background:var(--pink);border-color:var(--pink)}
@@ -408,7 +416,7 @@ const EX=[
   {p:LU,label:'Terug naar voren draaien'},
   {p:ST,label:'Terugstappen en van been wisselen'}],
  steps:['Sta met je voeten op heupbreedte en leg je handen op je buik.','Stap ver naar voren tot beide knieën ongeveer 90° geplooid zijn.','Blijf rechtop en draai je bovenlichaam naar de kant van je voorste been.','Draai terug naar voren en stap terug.','Wissel van been en herhaal.']},
-{id:8,anat:{cam:[205, 1.25, 106],view:'rug',hot:['lat','es'],box:[22,24,176,200],lvl:'d',labels:[['brede rugspier',25,164,'start',52,156,74,120],['lange rugspieren',191,186,'end',168,178,116,152]],txt:'Bij diep voorover buigen ontspannen je lange rugspieren en worden ze gerekt. Dat is gemeten bij staand buigen. Dat ook je brede rugspier mee rekt, komt uit oefengidsen, niet uit een studie.',src:[['PubMed 18400517','https://pubmed.ncbi.nlm.nih.gov/18400517/']]},dose:[['2','rondes'],['3','richtingen'],['10','seconden per richting']],name:'Lang uitstrekken op de knieën',short:'Uitstrekken',freq:'Elke dag',since:'2026-12-14',sets:2,chips:['2 rondes · 3 × 10 seconden'],vb:'70 72 208 173',props:FLOOR,thumb:0,hold:10,
+{id:8,anat:{cam:[205, 1.25, 106],view:'rug',hot:['lat','es'],box:[22,24,176,200],lvl:'d',labels:[['brede rugspier',25,164,'start',52,156,74,120],['lange rugspieren',191,186,'end',168,178,116,152]],txt:'Bij diep voorover buigen ontspannen je lange rugspieren en worden ze gerekt. Dat is gemeten bij staand buigen. Dat ook je brede rugspier mee rekt, komt uit oefengidsen, niet uit een studie.',src:[['PubMed 18400517','https://pubmed.ncbi.nlm.nih.gov/18400517/']]},dose:[['2','rondes'],['3','richtingen'],['10','seconden per richting']],name:'Lang uitstrekken op de knieën',short:'Uitstrekken',freq:'Elke dag',since:'2026-12-14',sets:2,chips:['2 rondes · 3 × 10 seconden'],vb:'70 72 208 173',props:FLOOR,thumb:0,hold:10,unit:'ronde',phases:['Recht vooruit','Schuin naar links','Schuin naar rechts'],
  frames:[{p:K_SIDE,label:'Recht vooruit: rug lang, gezicht naar de grond, 10 seconden',hot:['armN','armF','torso'],hold:2600},
   {p:K_TOPL,vb:'50 6 226 188',props:K_MAT,label:'Schuin naar links vooruit, 10 seconden',extra:arrow('M252 96Q256 76 246 60'),hot:['armN','armF','torso'],hold:2000},
   {p:mirror(K_TOPL),vb:'50 6 226 188',props:K_MAT,label:'Schuin naar rechts vooruit, 10 seconden',extra:arrow('M252 104Q256 124 246 140'),hot:['armN','armF','torso'],hold:2000}],
@@ -700,7 +708,7 @@ function stopAnim(){if(A){cancelAnimationFrame(A.raf);A=null;}}
 $('#fprev').onclick=()=>A&&A.step(-1);$('#fnext').onclick=()=>A&&A.step(1);$('#fplay').onclick=()=>A&&A.toggle();
 
 /* Timer */
-let T=null,holds=0,cur=null;
+let T=null,holds=0,cur=null,setNo=0,PAUZE=3;
 function beep(){try{const C=window.AudioContext||window.webkitAudioContext,c=beep.c||(beep.c=new C()),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.25);}catch(e){}try{navigator.vibrate&&navigator.vibrate(250);}catch(e){}}
 function stopTimer(){if(T){clearInterval(T.iv);T=null;}}
 function runTimer(prep,secs,lab,onEnd){
@@ -724,8 +732,59 @@ function renderTrack(){
   const kb=$('#klaar');kb.textContent=ok?'✓ Gedaan vandaag':'Markeer als gedaan';kb.className='primary'+(ok?' isdone':'');kb.setAttribute('aria-pressed',ok);$('#volgende').classList.toggle('nxt',ok);
   const b=$('#tbtn');if(b)b.onclick=()=>{if(T){stopTimer();renderTrack();return;}if(e.hold)runTimer(3,e.hold,'Vasthouden',renderTrack);else runTimer(0,e.rest,'Rust',renderTrack);};
 }
+/* Set-timer: één tik start een hele set; vasthouden, piep en korte pauze lopen vanzelf door. Vervangt de losse timer hierboven. */
+beep=function(f,d){try{const C=window.AudioContext||window.webkitAudioContext,c=beep.c||(beep.c=new C()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f||880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(d||.25));}catch(e){}try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}};
+const unit=e=>e.unit||'set';
+function ringSVG(n){
+  const gap=n>1?10:.2,pt=a=>(120+100*Math.cos(a*D)).toFixed(2)+' '+(120+100*Math.sin(a*D)).toFixed(2);let h='';
+  for(let k=0;k<n;k++){const a0=-90+k*360/n+gap/2,a1=-90+(k+1)*360/n-gap/2,d='M'+pt(a0)+'A100 100 0 '+(a1-a0>180?1:0)+' 1 '+pt(a1);h+='<path d="'+d+'" stroke="var(--line)"/><path class="pg" d="'+d+'" stroke="var(--pink)" pathLength="1" stroke-dasharray="0 1" opacity="0"/>';}
+  return '<svg viewBox="0 0 240 240" fill="none" stroke-width="14" stroke-linecap="round" aria-hidden="true">'+h+'<circle id="tin" cx="120" cy="120" r="80" stroke="var(--ink)" stroke-width="4" pathLength="1" stroke-dasharray="0 1" transform="rotate(-90 120 120)" opacity="0"/></svg>';
+}
+const segP=(k,p)=>{const el=document.querySelectorAll('#track .pg')[k];if(el){el.setAttribute('stroke-dasharray',p.toFixed(3)+' 1');el.setAttribute('opacity',p>0?1:0);}};
+const innerP=p=>{const el=$('#tin');if(el){el.setAttribute('stroke-dasharray',p.toFixed(3)+' 1');el.setAttribute('opacity',p>0?1:0);}};
+function plan(e){
+  if(!e.hold)return[{k:'rust',s:e.rest,i:0,ti:'Rust',su:'De piep zegt wanneer je verder kunt.',w:'rust'}];
+  const n=e.phases?e.phases.length:e.reps,L=[{k:'prep',s:PAUZE,i:0,ti:'Neem je houding aan',su:e.phases?'Eerst: '+e.phases[0].toLowerCase():'Zo meteen '+e.hold+' seconden vasthouden',w:'klaar?'}];
+  for(let i=0;i<n;i++){L.push({k:'hold',s:e.hold,i,ti:e.phases?e.phases[i]:'Vasthouden',su:(i+1)+' van '+n+' · '+unit(e)+' '+(setNo+1)+' van '+e.sets,w:'houd vast'});
+    if(i<n-1)L.push({k:'pauze',s:PAUZE,i:i+1,ti:e.phases?'Wissel':'Even los',su:e.phases?'Nu: '+e.phases[i+1].toLowerCase():'Straks nummer '+(i+2)+' van '+n,w:'pauze'});}
+  return L;
+}
+function runSet(){
+  const e=cur,L=plan(e);stopTimer();try{const C=window.AudioContext||window.webkitAudioContext;beep.c=beep.c||new C();if(beep.c.state==='suspended')beep.c.resume();}catch(x){}
+  let idx=-1,t0=0;T={};
+  const enter=()=>{idx++;t0=Date.now();if(idx>=L.length){stopTimer();
+      beep(880,.15);setTimeout(()=>beep(1175,.3),220);
+      if(e.hold){setNo++;if(setNo>=e.sets&&done(e.id)<e.sets)setDone(e.id,e.sets);}
+      renderTrack();return false;}
+    const ph=L[idx];$('#tm').dataset.s=ph.k;$('#ttitle').textContent=ph.ti;$('#tsub').textContent=ph.su;$('#tword').textContent=ph.w;
+    if(ph.k==='hold'||ph.k==='rust')beep(880,.25);else if(ph.k==='pauze'){beep(520,.18);segP(ph.i-1,1);}
+    if(A&&A.step&&e.hold){const f=e.phases?(ph.k==='hold'?ph.i:null):(ph.k==='hold'?1:0);if(f!=null&&f!==A.i)A.step(f-A.i);}
+    return true;};
+  if(!enter())return;
+  T.iv=setInterval(()=>{
+    let ph=L[idx],el=(Date.now()-t0)/1000;
+    if(el>=ph.s){if(!enter())return;ph=L[idx];el=0;}
+    $('#tnum').textContent=Math.max(1,Math.ceil(ph.s-el));
+    if(ph.k==='hold'||ph.k==='rust'){segP(ph.i,Math.min(1,el/ph.s));innerP(0);}else innerP(1-el/ph.s);
+  },50);
+  $('#tbtn').textContent='Stop';
+}
+renderTrack=function(){
+  const e=cur,ok=done(e.id)>=e.sets;let h='';
+  if(e.hold||e.rest){
+    const n=e.hold?(e.phases?e.phases.length:e.reps):1,u=unit(e),all=!!e.hold&&setNo>=e.sets,mid=!!e.hold&&setNo>0&&!all,fin=all||mid;
+    const ti=!e.hold?'Rust tussen je sets':all?'Klaar voor vandaag':mid?u+' '+setNo+' zit erop':(e.phases?n+' richtingen × '+e.hold+' seconden':n+' × '+e.hold+' seconden');
+    const su=!e.hold?'20 tot 30 seconden. De piep zegt wanneer je verder kunt.':all?'Afgevinkt. Goed gedaan.':mid?'Adem even uit. Start '+u+' '+(setNo+1)+' wanneer je klaar bent.':'Eén tik en de hele '+u+' loopt vanzelf door, met een piep bij elke wissel.';
+    const bt=!e.hold?'Start rust':all?'Nog een keer':'Start '+u+' '+(setNo+1);
+    h='<div class="tm" id="tm" data-s="'+(fin?'done':'idle')+'"><div class="tmhead"><b id="ttitle">'+ti+'</b><span id="tsub">'+su+'</span></div><div class="tmring">'+ringSVG(n)+'<div class="tmc"><b id="tnum">'+(fin?'✓':(e.hold||e.rest))+'</b><span id="tword">'+(fin?'':'seconden')+'</span></div></div><button class="primary" id="tbtn">'+bt+'</button></div>';
+    $('#track').innerHTML=h;if(fin)for(let k=0;k<n;k++)segP(k,1);
+  }else $('#track').innerHTML='';
+  $('#trackSec').hidden=!h;
+  const kb=$('#klaar');kb.textContent=ok?'✓ Gedaan vandaag':'Markeer als gedaan';kb.className='primary'+(ok?' isdone':'');kb.setAttribute('aria-pressed',ok);$('#volgende').classList.toggle('nxt',ok);
+  const b=$('#tbtn');if(b)b.onclick=()=>{if(T){stopTimer();renderTrack();return;}if(e.hold&&setNo>=e.sets)setNo=0;runSet();};
+};
 function showEx(id){
-  const e=cur=EX[id-1];holds=0;stopTimer();
+  const e=cur=EX[id-1];holds=0;stopTimer();setNo=e.hold&&done(e.id)>=e.sets?e.sets:0;
   $('#teller').textContent=(ORDER.indexOf(id)+1)+' / '+EX.length;$('#naam').textContent=e.name;
   $('#chips').innerHTML='<span>'+(e.freq||'Frequentie niet vermeld')+'</span>';$('#dose').innerHTML=e.dose.map(d=>'<div><b>'+d[0]+'</b><span>'+d[1]+'</span></div>').join('');
   $('#stappen').innerHTML=e.steps.map(s=>'<li><span>'+s+'</span></li>').join('');
