@@ -360,7 +360,7 @@ const K_SIDE={head:[203,158],neck:[193,157],shN:[184,155],shF:[186,154],mid:[148
 const K_TOPL={head:[196,74],neck:[186,82],shN:[180,98],shF:[170,78],mid:[146,100],hipN:[110,110],hipF:[110,90],elN:[212,84],haN:[240,62],elF:[190,56],haF:[216,34],knN:[142,113],anN:[100,113],toN:[86,113],knF:[142,87],anF:[100,87],toF:[86,87],tw:22};
 const K_MAT='<rect x="60" y="14" width="206" height="172" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="68" y="30">van bovenaf gezien</text>';
 const EX=[
-{id:1,anat:{cam:[205, 1.45, 128],view:'rug',hot:['es','mf','gm'],box:[30,62,150,170],lvl:'d',labels:[['lange rugspieren',33,84,'start',70,87,96,100],['diepe rugspieren',173,118,'end',136,121,117,134],['bilspieren',173,226,'end',158,218,146,192]],txt:'Bij het kantelen naar hol werken je rugspieren, bij het kantelen naar bol je buik- en bilspieren. Een meting op handen en knieën toont dat de stand van je bekken bepaalt welke van die spieren werken, maar ze gebeurde bij een andere oefening.',src:[['PubMed 20103401','https://pubmed.ncbi.nlm.nih.gov/20103401/'],['PubMed 28289581','https://pubmed.ncbi.nlm.nih.gov/28289581/']]},dose:[['4','sets'],['20','herhalingen']],name:'Bekkenkanteling op handen en knieën',short:'Bekken',freq:'Elke dag',sets:4,chips:['4 × 20 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
+{id:1,anat:{cam:[205, 1.45, 128],view:'rug',hot:['es','mf','gm'],box:[30,62,150,170],lvl:'d',labels:[['lange rugspieren',33,84,'start',70,87,96,100],['diepe rugspieren',173,118,'end',136,121,117,134],['bilspieren',173,226,'end',158,218,146,192]],txt:'Bij het kantelen naar hol werken je rugspieren, bij het kantelen naar bol je buik- en bilspieren. Een meting op handen en knieën toont dat de stand van je bekken bepaalt welke van die spieren werken, maar ze gebeurde bij een andere oefening.',src:[['PubMed 20103401','https://pubmed.ncbi.nlm.nih.gov/20103401/'],['PubMed 28289581','https://pubmed.ncbi.nlm.nih.gov/28289581/']]},dose:[['2','sets'],['20','herhalingen']],name:'Bekkenkanteling op handen en knieën',short:'Bekken',freq:'Elke dag',sets:2,chips:['2 × 20 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
  frames:[{p:P(Q,{mid:[132,112]}),label:'Start: handen onder schouders, knieën onder heupen, kin in'},
   {p:P(Q,{mid:[130,127],hipN:[112,113],hipF:[116,112]}),label:'Bekken naar voren: onderrug hol',extra:arrow('M92 93A26 26 0 0 1 138 95'),hot:['pelvis'],hold:1500},
   {p:P(Q,{mid:[130,95],hipN:[113,119],hipF:[117,118]}),label:'Bekken naar achteren: onderrug rond',extra:arrow('M138 84A26 26 0 0 0 92 86'),hot:['pelvis'],hold:1500}],
@@ -412,6 +412,8 @@ const EX=[
  let:'Je zitvlak blijft laag. Het gaat om de strek in je rug.'}
 ];
 const ALT=[5,6,7];
+/* Volgorde bij doorbladeren: eerst alle dagelijkse oefeningen, dan die om de dag */
+const ORDER=EX.filter(e=>e.freq==='Elke dag').concat(EX.filter(e=>e.freq!=='Elke dag')).map(e=>e.id);
 const daily=k=>EX.filter(e=>e.freq==='Elke dag'&&(!e.since||k>=e.since));
 
 /* Spierweergave in 3D: een eenvoudige, neutrale romp als lijntekening die je kunt ronddraaien; werkende spieren in roze */
@@ -720,11 +722,11 @@ function renderTrack(){
 }
 function showEx(id){
   const e=cur=EX[id-1];holds=0;stopTimer();
-  $('#teller').textContent=id+' / '+EX.length;$('#naam').textContent=e.name;
+  $('#teller').textContent=(ORDER.indexOf(id)+1)+' / '+EX.length;$('#naam').textContent=e.name;
   $('#chips').innerHTML='<span>'+(e.freq||'Frequentie niet vermeld')+'</span>';$('#dose').innerHTML=e.dose.map(d=>'<div><b>'+d[0]+'</b><span>'+d[1]+'</span></div>').join('');
   $('#stappen').innerHTML=e.steps.map(s=>'<li><span>'+s+'</span></li>').join('');
   $('#notas').innerHTML=(e.let?'<div class="box"><b>Let op</b>'+e.let+'</div>':'')+(e.tip?'<div class="box tip"><b>Tip</b>'+e.tip+'</div>':'');
-  $('#vorige').disabled=id===1;$('#vorige').style.opacity=id===1?.4:1;
+  $('#vorige').disabled=ORDER[0]===id;$('#vorige').style.opacity=ORDER[0]===id?.4:1;
   closePop();
   renderTrack();startAnim(e);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});}catch(x){}
@@ -756,8 +758,8 @@ $('#vAchter').onclick=()=>tween3({a:Math.round((V.a-205*D)/(2*Math.PI))*2*Math.P
   cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){V.a+=(e.key==='ArrowLeft'?-1:1)*12*D;draw3();e.preventDefault();}});cv.tabIndex=0;
 })();
 $('#klaar').onclick=()=>{setDone(cur.id,done(cur.id)>=cur.sets?0:cur.sets);stopTimer();renderTrack();};
-$('#vorige').onclick=()=>cur.id>1&&go('#oefening-'+(cur.id-1));
-$('#volgende').onclick=()=>go(cur.id<EX.length?'#oefening-'+(cur.id+1):'#vandaag');
+$('#vorige').onclick=()=>{const i=ORDER.indexOf(cur.id);if(i>0)go('#oefening-'+ORDER[i-1]);};
+$('#volgende').onclick=()=>{const i=ORDER.indexOf(cur.id);go(i<ORDER.length-1?'#oefening-'+ORDER[i+1]:'#vandaag');};
 addEventListener('hashchange',route);route();initCloud();
 /* Oefkine is een gewone pagina: een vroegere offline-werker van precies deze map wordt opgeruimd, niets anders */
 (function(){let top=false;try{top=window.top===window.self;}catch(e){}
