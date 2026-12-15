@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="claude:search" content="Een oefenapp voor de smartphone met acht oefeningen tegen lage rugpijn. Elke oefening heeft een bewegend, neutraal getekend figuurtje, genummerde stappen, sets en herhalingen, en een teller en timer. Een uitklapbaar dashboard toont de evolutie per week, een kalender, reeksen van dagen op rij, hiaten en een overzicht van de laatste veertien dagen. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
+<meta name="claude:search" content="Een oefenapp voor de smartphone met acht oefeningen tegen lage rugpijn. Het startscherm toont de oefening die nu aan de beurt is, een romp van voor en van achter waarop je een spier aantikt om de bijhorende oefeningen te zien, en een uitklapbaar dashboard met kalender, reeksen en hiaten. Elke oefening heeft een bewegend, neutraal getekend figuurtje, stappen, sets en een timer. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .head b i{color:var(--pink);font-style:normal}
 .tag{margin:4px 0 0;color:var(--muted);font-size:16px}
 #home{padding-bottom:40px}
-.strip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--stage);border:0;border-radius:18px;padding:10px 14px;margin-top:14px;min-height:64px}
+.strip{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--stage);border:0;border-radius:18px;padding:10px 14px;margin-top:0;min-height:64px}
 .strip .n{font:900 50px/.85 var(--display);color:var(--pink);font-variant-numeric:tabular-nums}
 .strip .t b{display:block;font:900 20px/1 var(--display);text-transform:uppercase}
 .strip .t small{display:block;color:var(--muted);font-size:14.5px;margin-top:3px}
@@ -78,6 +78,56 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div class="wrap" id="home">
   <div class="head"><b>Oef<i>.</i>kine</b><span class="eyebrow" id="datum"></span></div>
   <p class="tag">Oefeningen tegen lage rugpijn van mijn kiné</p>
+<style>
+.hero{border:2px solid var(--pink);border-radius:20px;padding:14px;margin-top:14px}
+.hero .eyebrow{display:flex;justify-content:space-between;gap:10px}
+.hero .eyebrow b{color:var(--pink);font-weight:700;white-space:nowrap}
+.hgo{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:0;margin:10px 0 12px}
+.hgo>span{min-width:0}
+.hgo svg{width:132px;height:94px;display:block;background:var(--stage);border-radius:14px}
+.hgo b{display:block;font:900 27px/1.02 var(--display);text-transform:uppercase;overflow-wrap:break-word;hyphens:auto}
+.hgo small{display:block;font-weight:700;font-size:16px;margin-top:5px}
+.hero h2{font-size:34px;margin:10px 0 6px;color:var(--pink)}
+.hero p{margin:0;color:var(--muted);font-size:16px}
+.jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.jump button{background:var(--stage);border:0;border-radius:14px;padding:10px 2px;min-height:62px;min-width:0;overflow:hidden;text-align:center}
+.jump b{display:block;font:900 18px/1 var(--display);text-transform:uppercase}
+.jump small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+#romp{display:block;width:100%;max-width:400px;height:auto;margin:0 auto;background:var(--stage);border-radius:18px}
+.ro{fill:none;stroke:var(--fig);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mu{fill:var(--panel2);stroke:var(--far);stroke-width:1.5;cursor:pointer}
+.mu.on{fill:var(--pink);stroke:var(--pink)}
+.nv{fill:none;stroke:var(--far);stroke-width:3;stroke-linecap:round;pointer-events:none}
+.nv.on{stroke:var(--pink);stroke-width:5}
+.nvh{fill:none;stroke:transparent;stroke-width:18;cursor:pointer}
+.sp{fill:none;stroke:var(--far);stroke-width:1.6;stroke-dasharray:3 6}
+.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mchip{border:1.5px solid var(--line);background:none;border-radius:999px;padding:6px 11px;min-height:44px;font-weight:700;font-size:14.5px}
+.mchip.on{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
+#mres h3{font-size:24px;margin:18px 0 8px}
+.mrow{display:grid;grid-template-columns:1fr auto 22px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;min-height:60px}
+.mrow>span{min-width:0}
+.mrow b{display:block;font:900 20px/1.05 var(--display);text-transform:uppercase;overflow-wrap:break-word;hyphens:auto}
+.mrow small{display:block;color:var(--muted);font-size:14.5px;margin-top:3px}
+.mrow .lv{font-style:normal;font-size:13px;font-weight:700;border:1.5px solid var(--pink);color:var(--pink);border-radius:999px;padding:2px 9px}
+.mrow .lv.s{background:var(--pink);color:var(--on-pink)}
+.mrow em{font-style:normal;font-size:24px;line-height:1;color:var(--pink);text-align:center}
+#mres .cap{margin-top:10px}
+</style>
+  <div class="hero" id="hero"></div>
+  <div class="jump">
+    <button id="jOef"><b>Oefeningen</b><small id="jOefS"></small></button>
+    <button id="jSpi"><b>Spieren</b><small>op de romp</small></button>
+    <button id="jVg"><b>Voortgang</b><small id="jVgS"></small></button>
+  </div>
+  <div id="groepen"></div>
+  <section class="group" id="spieren">
+    <h2 class="eyebrow">Spieren</h2>
+    <svg id="romp" viewBox="0 0 320 264" role="img" aria-label="Romp van voor en van achter, met de spieren die je kunt aantikken"></svg>
+    <div class="mchips" id="mchips"></div>
+    <div id="mres"></div>
+  </section>
+  <div class="group" id="vgKop"><h2 class="eyebrow">Voortgang</h2></div>
   <button class="strip" id="strip" aria-expanded="false" aria-controls="prog">
     <b class="n" id="sNum">0</b>
     <span class="t"><b id="sTxt">dagen op rij</b><small id="sSub"></small></span>
@@ -158,7 +208,6 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
     </div>
     <p class="cap" style="margin-top:22px">Een dag telt als volledig wanneer alle dagelijkse oefeningen gedaan zijn. De oefeningen om de dag hebben een rustdag na elke dag waarop je ze deed.</p>
   </div>
-  <div id="groepen"></div>
   <p class="foot"><span class="sync">Gegevens laden.</span></p>
 </div>
 
@@ -227,6 +276,7 @@ ol.steps li::before{content:counter(s);font:900 34px/1 var(--display);color:var(
 .bottom>div{max-width:528px;margin:0 auto;display:grid;gap:10px}
 #exbar>div{grid-template-columns:58px 1fr 58px}
 .primary.isdone{background:none;border:2px solid var(--pink);color:var(--pink)}
+#exbar .ghost.nxt{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
 #exbar .ghost{border:1px solid var(--line);background:var(--stage);border-radius:14px;font-weight:700;font-size:28px;line-height:1;min-height:58px}
 #tabs>div{grid-template-columns:1fr 1fr}
 #tabs button{background:none;border:0;border-top:4px solid transparent;font:900 22px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);min-height:50px}
@@ -492,6 +542,50 @@ async function initCloud(){
 }
 document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)pull().then(()=>{rerender();flush();}).catch(()=>{});});
 
+/* Startscherm: wat nu aan de beurt is, en de romp met aantikbare spieren */
+function nextUp(){const t=today();return daily(t).find(e=>!exDone(t,e))||ALT.map(i=>EX[i-1]).find(e=>!exDone(t,e)&&!exDone(addDays(t,-1),e))||null;}
+function thumbSVG(e){const f=e.frames[e.thumb];return '<svg viewBox="'+(f.vb||e.vb)+'" aria-hidden="true">'+(f.props!=null?f.props:e.props)+fig(f.p,f.hot)+'</svg>';}
+const MN={ra:'Rechte buikspier',ob:'Schuine buikspieren',quad:'Dijspieren',lat:'Brede rugspier',es:'Lange rugspieren',mf:'Diepe rugspieren',gm:'Bilspieren',nerve:'Heupzenuw'};
+let mSel=null,mUser=false;
+(function(){
+  const both=x=>x+'<g transform="scale(-1 1)">'+x+'</g>';
+  const out='<path class="ro" d="M-11 6V20Q-13 29 -40 33Q-52 36 -50 52L-45 84Q-38 110 -37 128Q-38 150 -46 168L-45 240M11 6V20Q13 29 40 33Q52 36 50 52L45 84Q38 110 37 128Q38 150 46 168L45 240M-5 240L-3 200Q0 192 3 200L5 240"/>';
+  const voor=both('<path data-m="ob" class="mu" d="M-20 98L-39 92Q-33 128 -41 160L-20 172Z"/>')
+    +both('<rect data-m="ra" class="mu" x="-16" y="76" width="14" height="94" rx="6"/>')
+    +both('<path data-m="quad" class="mu" d="M-41 198Q-43 220 -41 238L-10 238Q-9 216 -14 198Z"/>');
+  const achter=both('<path data-m="lat" class="mu" d="M-44 58L-20 74L-20 152Q-34 136 -36 124Q-40 96 -44 58Z"/>')
+    +both('<rect data-m="es" class="mu" x="-18" y="44" width="11" height="120" rx="5.5"/>')
+    +'<path class="sp" d="M0 12V112"/><path data-m="mf" class="mu" d="M0 116Q11 144 0 172Q-11 144 0 116Z"/>'
+    +both('<ellipse data-m="gm" class="mu" cx="-23" cy="185" rx="19" ry="15"/>')
+    +'<path data-m="nerve" class="nv" d="M4 152Q22 166 25 190L26 238"/><path data-m="nerve" class="nvh" d="M4 152Q22 166 25 190L26 238"/>';
+  $('#romp').innerHTML='<g transform="translate(82 0)">'+voor+out+'<text x="0" y="257" text-anchor="middle">voor</text></g><g transform="translate(238 0)">'+achter+out+'<text x="0" y="257" text-anchor="middle">achter</text></g>';
+  $('#mchips').innerHTML=Object.keys(MN).map(k=>'<button class="mchip" data-m="'+k+'">'+MN[k]+'</button>').join('');
+})();
+function renderMus(){
+  if(!mUser||!mSel){const nx=nextUp();mSel=nx?nx.anat.hot[0]:(mSel||'ob');}
+  const t=today();
+  document.querySelectorAll('#spieren [data-m]').forEach(n=>{const on=n.dataset.m===mSel;n.classList.toggle('on',on);if(n.tagName==='BUTTON')n.setAttribute('aria-pressed',on);});
+  const L=EX.filter(e=>e.anat.hot.includes(mSel));
+  $('#mres').innerHTML='<h3>'+MN[mSel]+' · '+L.length+(L.length===1?' oefening':' oefeningen')+'</h3>'
+    +L.map(e=>'<button class="mrow" data-id="'+e.id+'"><span><b>'+e.name+'</b><small>'+e.chips.join(' · ')+' · '+e.freq.toLowerCase()+(exDone(t,e)?' · vandaag gedaan':'')+'</small></span><i class="lv '+e.anat.lvl+'">'+(e.anat.lvl==='s'?'Sterk':'Deels')+'</i><em aria-hidden="true">'+(exDone(t,e)?'✓':'›')+'</em></button>').join('')
+    +'<p class="cap">'+(mSel==='nerve'?'Een zenuw, geen spier: deze oefening laat ze zachtjes glijden. ':'')+'Sterk: gemeten bij deze oefening zelf. Deels: gemeten bij een verwante beweging. De tekening is vereenvoudigd: ze toont waar iets ligt, niet de exacte vorm.</p>';
+}
+function renderHero(s,n,dl){
+  const nx=nextUp(),H=$('#hero'),alt=nx&&nx.freq==='Om de dag';
+  H.innerHTML=nx?'<span class="eyebrow"><span>'+(alt?'Om de dag: vandaag aan de beurt':'Nu aan de beurt')+'</span><b>'+n+' van '+dl.length+' gedaan</b></span>'
+      +'<button class="hgo" data-id="'+nx.id+'" aria-label="Open '+nx.name+'">'+thumbSVG(nx)+'<span><b>'+nx.name+'</b><small>'+nx.chips.join(' · ')+'</small></span></button>'
+      +'<button class="primary" data-id="'+nx.id+'">'+(n||alt?'Ga verder':'Start')+'</button>'
+    :'<span class="eyebrow"><span>Vandaag</span><b>'+n+' van '+dl.length+' gedaan</b></span><h2>Alles gedaan</h2><p>'+s.run+(s.run===1?' dag':' dagen')+' op rij. Morgen staat de eerste oefening hier weer klaar.</p>';
+  $('#jOefS').textContent=n<dl.length?'nog '+(dl.length-n)+' vandaag':'klaar vandaag';
+  $('#jVgS').textContent=s.run+(s.run===1?' dag':' dagen')+' op rij';
+}
+const scrollNaar=q=>$(q).scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+$('#hero').onclick=ev=>{const b=ev.target.closest('[data-id]');if(b)go('#oefening-'+b.dataset.id);};
+$('#jOef').onclick=()=>scrollNaar('#groepen');
+$('#jSpi').onclick=()=>scrollNaar('#spieren');
+$('#jVg').onclick=()=>{open=true;renderHome();scrollNaar('#vgKop');};
+$('#spieren').onclick=ev=>{const r=ev.target.closest('[data-id]');if(r){go('#oefening-'+r.dataset.id);return;}const m=ev.target.closest('[data-m]');if(m){mSel=m.dataset.m;mUser=true;renderMus();}};
+
 /* Vandaag */
 function cardHTML(e){
   const t=today(),ok=exDone(t,e);let line='',due=false;
@@ -509,6 +603,7 @@ function renderHome(){
   $('#strip').setAttribute('aria-expanded',open);$('#chev').textContent=open?'Sluiten ▴':'Dashboard ▾';
   $('#prog').hidden=!open;if(open)renderProg(s);
   const groups=[['Elke dag',e=>e.freq==='Elke dag'],['Om de dag',e=>e.freq==='Om de dag']];
+  renderHero(s,n,dl);renderMus();
   $('#groepen').innerHTML=groups.map(g=>'<section class="group"><h2 class="eyebrow">'+g[0]+'</h2>'+EX.filter(g[1]).map(cardHTML).join('')+'</section>').join('');
 }
 $('#strip').onclick=()=>{open=!open;renderHome();};
@@ -594,7 +689,7 @@ function renderTrack(){
   const e=cur,ok=done(e.id)>=e.sets;let h='';
   if(e.hold||e.rest){const n=e.hold||e.rest;h='<div class="timer" style="border:0;padding:0"><div id="tnum">'+n+'</div><div id="tlab">'+(e.hold?'3 seconden om klaar te gaan, dan '+n+' seconden vasthouden':'Rust tussen de sets: 20 tot 30 seconden')+'</div><button id="tbtn">'+(e.hold?'Start '+n+' seconden':'Start rust van '+n+' seconden')+'</button></div>';}
   $('#track').innerHTML=h;$('#trackSec').hidden=!h;
-  const kb=$('#klaar');kb.textContent=ok?'✓ Gedaan vandaag':'Markeer als gedaan';kb.className='primary'+(ok?' isdone':'');kb.setAttribute('aria-pressed',ok);
+  const kb=$('#klaar');kb.textContent=ok?'✓ Gedaan vandaag':'Markeer als gedaan';kb.className='primary'+(ok?' isdone':'');kb.setAttribute('aria-pressed',ok);$('#volgende').classList.toggle('nxt',ok);
   const b=$('#tbtn');if(b)b.onclick=()=>{if(T){stopTimer();renderTrack();return;}if(e.hold)runTimer(3,e.hold,'Vasthouden',renderTrack);else runTimer(0,e.rest,'Rust',renderTrack);};
 }
 function showEx(id){
