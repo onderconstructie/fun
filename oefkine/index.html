@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="Een oefenapp voor de smartphone met acht oefeningen tegen lage rugpijn. Het startscherm toont de oefening die nu aan de beurt is en knoppen naar de oefeningen, de spieren en de voortgang. Op een romp van voor en van achter tik je een spier aan om de bijhorende oefeningen te zien; de voortgang heeft een dashboard met kalender, reeksen en hiaten. Elke oefening heeft een bewegend, neutraal getekend figuurtje, stappen, sets en een timer. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
@@ -199,10 +200,87 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .days30{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;height:58px;align-items:end;margin-top:22px}
 .days30 i{display:block;border-radius:2px}.days30 .f{background:var(--pink)}.days30 .p{background:var(--pink2)}.days30 .z{background:var(--far)}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.dz{display:flex;flex-direction:column;align-items:center;margin-top:20px}
+.dzring{position:relative;width:260px;height:260px;max-width:100%}
+.dzring svg{display:block;width:100%;height:100%}
+.dzring text{font:700 12px var(--body);fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+.dzring text.nu{fill:var(--ink)}
+.dzc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dzc b{font:900 112px/.8 var(--display);color:var(--pink);font-variant-numeric:tabular-nums}
+.dzc span{font:700 13px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.dzweek{margin:6px 0 0;font-weight:700;font-size:16px;text-align:center;min-height:1.5em}
+.dzstats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dzstats div{padding:14px 4px 12px;text-align:center}
+.dzstats div+div{border-left:1px solid var(--line)}
+.dzstats b{display:block;font:900 44px/.9 var(--display);font-variant-numeric:tabular-nums}
+.dzstats span{display:block;font:700 12px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+.sech{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sech h2{font-size:26px}
+.badge{flex:none;font:700 13px/1 var(--body);color:#FFC6E2;background:rgba(255,31,143,.13);border:1px solid rgba(255,31,143,.32);border-radius:999px;padding:6px 10px}
+.badge:empty{display:none}
+.wk2{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.wk2 div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wk2 b{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums;min-height:20px}
+.wk2 i{display:flex;align-items:flex-end;width:100%;max-width:26px;height:112px;border-radius:13px;background:var(--panel2);overflow:hidden}
+.wk2 u{display:block;width:100%;border-radius:13px;background:var(--fig)}
+.wk2 .now u{background:var(--pink)}.wk2 .now b{color:var(--pink)}
+.wk2 small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+#golf{display:block;width:100%;height:auto}
+#golf [data-k]{cursor:pointer}#golf .tl{font:11.5px var(--body);fill:var(--muted);font-variant-numeric:tabular-nums}#golf .tl.nu{fill:var(--ink);font-weight:700}
+.dagkop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}.dagpaneel .dagkop h3{margin:0}
+.daggroep{font:700 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.dr{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 0;color:inherit;min-height:64px}
+.dr .pic svg{background:var(--bg)}
+.dr em{display:block;font-style:normal;font-weight:700;font-size:16px;line-height:1.2}
+.dr small{display:block;margin-top:3px;font-size:13.5px;color:var(--muted)}
+.dr[aria-pressed="true"] small{color:var(--pink)}
+.dr u{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--far);text-decoration:none;justify-self:end}
+.dr.rustdag u{border-style:dashed}
+.dr[aria-pressed="true"] u{background:var(--pink);border-color:var(--pink)}
+.dr u svg{width:20px;height:20px;opacity:0}.dr[aria-pressed="true"] u svg{opacity:1}
+.pe{display:flex;flex-direction:column}
+.per{display:grid;grid-template-columns:62px minmax(0,1fr) 30px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.pic svg{display:block;width:62px;height:44px;background:var(--stage);border-radius:12px}
+.mid{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pe em{font-style:normal;font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.pe .dots2{display:grid;grid-template-columns:repeat(14,11px);gap:5px;align-items:center;justify-items:center}
+.pd{display:block;width:11px;height:11px;border-radius:50%;box-sizing:border-box}
+.pd.on{background:var(--pink)}.pd.miss{border:1.5px dashed var(--far)}.pd.open{border:1.5px solid var(--ink)}.pd.rest{width:4px;height:4px;background:var(--far)}
+.pe b{font:900 20px/1 var(--display);text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pe b.some{color:var(--ink)}
+.gp{display:flex;flex-direction:column}
+.gp div{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+.gp b{font:900 34px/.9 var(--display);color:var(--pink);font-variant-numeric:tabular-nums}
+.gp b small{font:700 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-left:6px}
+.gp span{color:var(--muted);text-align:right}
+.gp p{margin:0;color:var(--muted);padding:11px 0;border-top:1px solid var(--line)}
+.wk2 button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:inherit;min-width:0}
+.wk2 button.sel i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.gp button{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;color:inherit;min-height:56px}
+.gp button i{font-style:normal;color:var(--pink);font-size:22px;line-height:1}
+.gp button[aria-pressed="true"]{background:var(--stage);border-radius:12px;padding:11px 12px;border-top-color:transparent}
+.hlbox{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:12px;font-weight:700;font-size:15px;line-height:1.25}
+.hlbox button{border:0;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;background:var(--bg);color:var(--ink)}
+#hlX{background:none;color:var(--bg);font-size:22px;padding:0 8px}
+.pd.dim{opacity:.3}.pd.hl.miss,.pd.hl.open{border:2px solid var(--pink);animation:puls .55s ease-in-out 5}
+@keyframes puls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.75);opacity:.4}}
+@keyframes bandpuls{0%,100%{opacity:1}50%{opacity:.12}}
+.band{animation:bandpuls .55s ease-in-out 5}
 </style>
   <div id="prog" hidden>
     <div class="seg"><button id="segDash">Dashboard</button><button id="segCal">Kalender</button></div>
     <div id="paneDash">
+      <section class="dz">
+        <div class="dzring"><svg id="wkring" viewBox="0 0 260 260" aria-hidden="true"></svg><div class="dzc"><b id="dzN">0</b><span id="dzL">dagen op rij</span></div></div>
+        <p class="dzweek" id="dzWeek"></p>
+        <div class="dzstats"><div><b id="dzBest">0</b><span>langste reeks</span></div><div><b id="dzFull">0</b><span>volle dagen</span></div><div><b id="dzMiss">0</b><span>gemist</span></div></div>
+      </section>
+      <section class="sec"><div class="sech"><h2>Week na week</h2><span class="badge" id="dzTrend"></span></div><div class="wk2" id="wk2"></div></section>
+      <section class="sec"><div class="sech"><h2>30 dagen</h2><span class="badge" id="dzAvg"></span></div><div class="hlbox" id="hlBox" hidden><span id="hlTxt"></span><button id="hlCal">Kalender</button><button id="hlX" aria-label="Wis de markering">&times;</button></div><svg id="golf" viewBox="0 0 320 112" aria-hidden="true"></svg><div class="axis"><span id="g30a"></span><span>vandaag</span></div></section>
+      <section class="sec"><div class="sech"><h2>Per oefening</h2><span class="badge">14 dagen</span></div><div class="pe" id="pe"></div>
+        <div class="legend"><span><i class="pd on"></i>gedaan</span><span><i class="pd miss"></i>niet gedaan</span><span><i class="pd rest"></i>rustdag</span></div></section>
+      <section class="sec"><div class="sech"><h2>Hiaten</h2><span class="badge" id="gpN"></span></div><div class="gp" id="gp"></div></section>
+      <div hidden>
       <div class="tiles" id="tiles"></div>
       <section class="sec"><h2>Evolutie</h2>
         <div class="weeks" id="weeks"></div>
@@ -214,6 +292,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
         <div class="legend"><span><i class="c-done" style="border-radius:4px"></i>gedaan</span><span><i class="c-miss" style="border-radius:4px"></i>niet gedaan</span><span><i class="c-rest" style="border-radius:4px"></i>rustdag</span></div>
       </section>
       <section class="sec"><h2>Hiaten</h2><ul class="gaps" id="gaps"></ul></section>
+      </div>
     </div>
     <div id="paneCal">
       <div class="calhead" style="margin-top:18px"><button id="mPrev" aria-label="Vorige maand">&lsaquo;</button><h2 id="mNaam"></h2><button id="mNext" aria-label="Volgende maand">&rsaquo;</button></div>
@@ -402,7 +481,7 @@ const EX=[
  frames:[{p:QT,label:'Start: rug vlak, tenen op de vloer'},
   {p:P(QT,{knN:[114,151],knF:[120,151],hipN:[114,110],hipF:[118,109],anN:[74,150],anF:[80,150],mid:[147,105]}),label:'Knieën 3 cm omhoog en 10 seconden blijven',extra:'<path d="M140 154V169" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="146" y="166" style="fill:var(--ink)">3 cm</text>',hot:['legN','legF'],hold:2600}],
  steps:['Kom op handen en knieën: handen onder je schouders, knieën onder je heupen.','Maak je rug vlak, als een tafelblad.','Zet je tenen op de vloer.','Til je knieën 3 centimeter op en blijf 10 seconden zo.']},
-{id:6,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'Je buikspieren houden je bekken stil terwijl je arm en been zakken.',src:[['PubMed 11689975','https://pubmed.ncbi.nlm.nih.gov/11689975/']]},dose:[['2','sets'],['10','per kant'],['20–30','seconden rust']],name:'Deadbug',short:'Deadbug',freq:'Om de dag',sets:2,chips:['2 × 10 per kant','Rust 20 tot 30 seconden'],vb:'0 72 320 108',props:FLOOR.replace(/170\.5/g,'165'),thumb:1,rest:30,
+{id:6,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'Je buikspieren houden je bekken stil terwijl je arm en been zakken.',src:[['PubMed 11689975','https://pubmed.ncbi.nlm.nih.gov/11689975/']]},dose:[['2','sets'],['10','per kant']],name:'Deadbug',short:'Deadbug',freq:'Om de dag',sets:2,chips:['2 × 10 per kant'],vb:'0 72 320 108',props:FLOOR.replace(/170\.5/g,'165'),thumb:1,
  frames:[{p:DB0,label:'Start: op je rug, benen op 90°, armen naar het plafond'},
   {p:P(DB0,{elN:[47,148],haN:[15,146],knN:[196,160],anN:[240,161],toN:[246,147]}),label:'Rechterarm en rechterbeen traag laten zakken',hot:['armN','legN'],hold:1500},
   {p:DB0,label:'Terug omhoog, je bekken blijft stil'},
@@ -668,7 +747,9 @@ function renderProg(s){
   for(let d=1;d<=nd;d++){const k=calY+'-'+p2(calM+1)+'-'+p2(d),c=dayCls(k,s.st);
     h+='<button class="day '+c[0]+(k===sel?' sel':'')+'" style="--f:'+c[1]+'" data-k="'+k+'"'+(k>t?' disabled':'')+' aria-label="'+fmt(k,{day:'numeric',month:'long'})+'"><span>'+d+'</span></button>';}
   $('#cal').innerHTML=h;
-  $('#dagpaneel').innerHTML='<h3>'+fmt(sel,{weekday:'long',day:'numeric',month:'long'})+'</h3>'+EX.map(e=>{const ok=exDone(sel,e);return '<div class="dagrij"><span>'+e.id+'. '+e.name+'</span><button data-ex="'+e.id+'" aria-pressed="'+ok+'">'+(ok?'Gedaan':'Niet gedaan')+'</button></div>';}).join('');
+  {const rij=e=>{const ok=exDone(sel,e),ru=!ok&&e.freq==='Om de dag'&&exDone(addDays(sel,-1),e);return '<button class="dr'+(ru?' rustdag':'')+'" data-ex="'+e.id+'" aria-pressed="'+ok+'" aria-label="'+e.short+': '+(ok?'gedaan':'niet gedaan')+'"><span class="pic">'+thumbSVG(e)+'</span><span><em>'+e.short+'</em><small>'+(ok?'gedaan':ru?'rustdag':'niet gedaan')+'</small></span><u><svg viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></u></button>';};
+    const dg=daily(sel),dn=dg.filter(e=>exDone(sel,e)).length;
+    $('#dagpaneel').innerHTML='<div class="dagkop"><h3>'+fmt(sel,{weekday:'long',day:'numeric',month:'long'})+'</h3><span class="badge">'+dn+' van '+dg.length+'</span></div><div class="daggroep">Elke dag</div>'+dg.map(rij).join('')+'<div class="daggroep">Om de dag</div>'+EX.filter(e=>e.freq!=='Elke dag').map(rij).join('');}
   let m='<span></span>';const ks=[];for(let i=13;i>=0;i--)ks.push(addDays(t,-i));
   m+=ks.map(k=>'<small>'+toDate(k).getDate()+'</small>').join('');
   EX.forEach(e=>{m+='<em>'+e.id+'. '+e.short+'</em>'+ks.map(k=>{let c='';
@@ -828,6 +909,67 @@ $('#volgende').onclick=()=>{const i=ORDER.indexOf(cur.id);go(i<ORDER.length-1?'#
   ex.addEventListener('touchstart',e=>{one=e.touches.length===1;const t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();},{passive:true});
   ex.addEventListener('touchend',e=>{if(!one||!cur)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>700||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;$(dx<0?'#volgende':'#vorige').click();},{passive:true});
 })();
+/* Dashboard in nieuwe vorm: weekring met je reeks, week na week, 30 dagen als golf, per oefening, hiaten */
+function renderDash(s){
+  if(!$('#wkring'))return;
+  const t=today(),w0=addDays(t,-((toDate(t).getDay()+6)%7)),pt=(a,r)=>(130+r*Math.cos(a*D)).toFixed(2)+' '+(130+r*Math.sin(a*D)).toFixed(2);
+  let h='',vol=0;
+  ['ma','di','wo','do','vr','za','zo'].forEach((nm,i)=>{
+    const k=addDays(w0,i),a0=-90+i*360/7+5,a1=-90+(i+1)*360/7-5,d='M'+pt(a0,96)+'A96 96 0 0 1 '+pt(a1,96),in_=k>=s.st&&k<=t,f=in_?frac(k):0,mis=in_&&k<t&&f===0;
+    if(f===1)vol++;
+    const hit=inHL(k);h+='<g data-k="'+k+'"'+(HL&&!hit?' opacity=".28"':'')+' style="cursor:pointer"><path d="'+d+'" stroke="var(--'+(mis?'far':'line')+')"'+(mis?' stroke-dasharray="2 9" stroke-width="5"':'')+'/>'+(f>0?'<path d="'+d+'" stroke="var(--pink)" pathLength="1" stroke-dasharray="'+f.toFixed(3)+' 1"/>':'')+(hit?'<path class="band" d="M'+pt(a0,110)+'A110 110 0 0 1 '+pt(a1,110)+'" stroke="var(--pink)" stroke-width="4"/>':'')+'<path d="'+d+'" stroke="transparent" stroke-width="30"/></g>'
+      +'<text class="'+(k===t?'nu':'')+'" x="'+(130+121*Math.cos((a0+a1)/2*D)).toFixed(1)+'" y="'+(130+121*Math.sin((a0+a1)/2*D)).toFixed(1)+'">'+nm+'</text>';});
+  $('#wkring').innerHTML='<g fill="none" stroke-width="15" stroke-linecap="round">'+h+'</g>';
+  $('#dzN').textContent=s.run;$('#dzL').textContent=(s.run===1?'dag':'dagen')+' op rij';
+  $('#dzWeek').textContent='Deze week: '+vol+' van 7 dagen vol';
+  $('#dzBest').textContent=s.best;$('#dzFull').textContent=s.fullN+'/'+s.total;$('#dzMiss').textContent=s.missed;
+  /* week na week */
+  const W=[];for(let i=7;i>=0;i--){const a=addDays(w0,-7*i);let n=0,has=false;for(let j=0;j<7;j++){const k=addDays(a,j);if(k>=s.st&&k<=t){has=true;if(frac(k)===1)n++;}}W.push({a,n,has});}
+  $('#wk2').innerHTML=W.map((x,i)=>'<button class="'+(i===7?'now':'')+(HL&&x.a<=HL.b&&addDays(x.a,6)>=HL.a?' sel':'')+'" data-a="'+x.a+'" data-b="'+addDays(x.a,6)+'"'+(x.has?'':' disabled')+' aria-label="Week van '+fmt(x.a,{day:'numeric',month:'long'})+'"><b>'+(x.has?x.n:'')+'</b><i><u style="height:'+(x.has?Math.max(x.n?10:0,x.n/7*100):0)+'%"></u></i><small>'+toDate(x.a).getDate()+'/'+(toDate(x.a).getMonth()+1)+'</small></button>').join('');
+  $('#dzTrend').textContent=W[6].has?'nu '+W[7].n+' · vorige week '+W[6].n:'eerste week';
+  /* 30 dagen als tijdlijn: een kolom per dag, weken gescheiden op maandag */
+  const P=[];let som=0,g='<path d="M4 99.5H316" stroke="var(--line)" stroke-width="1"/>';
+  const k0=addDays(t,-29),cx=i=>8+i*304/29,R=(x,y,w,hh,extra)=>'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w+'" height="'+hh.toFixed(1)+'" '+extra+'/>';
+  for(let i=0;i<30;i++){const k=addDays(k0,i),x=cx(i),voor=k<s.st,f=voor?0:frac(k),mis=!voor&&k<t&&f===0,hit=inHL(k),dt=toDate(k);
+    if(!voor){som+=f;P.push(f);}
+    if(dt.getDay()===1&&i>0){g+='<path d="M'+(x-5.2).toFixed(1)+' 10V104" stroke="var(--line)" stroke-width="1" stroke-dasharray="1 4"/>';
+      if(i<24)g+='<text class="tl" x="'+(x-3.5).toFixed(1)+'" y="118">'+dt.getDate()+'/'+(dt.getMonth()+1)+'</text>';}
+    g+='<g data-k="'+k+'"'+(HL&&!hit?' opacity=".3"':'')+'>'
+      +(voor?R(x-3.5,92,7,7,'rx="3.5" fill="var(--panel2)" opacity=".55"')
+        :mis?R(x-3.5,12,7,87,'rx="3.5" fill="none" stroke="var(--far)" stroke-width="1.2" stroke-dasharray="2 3"')
+        :R(x-3.5,12,7,87,'rx="3.5" fill="var(--panel2)"')+(f>0?R(x-3.5,99-Math.max(7,f*87),7,Math.max(7,f*87),'rx="3.5" fill="var(--pink)"'):''))
+      +(k===t?'<circle cx="'+x.toFixed(1)+'" cy="4.5" r="2.5" fill="var(--ink)"/>':'')
+      +R(x-5.2,0,10.4,104,'fill="transparent"')+'</g>';}
+  g+='<text class="tl nu" x="316" y="118" text-anchor="end">vandaag</text>';
+  if(HL){const ix=k=>Math.round((toDate(k)-toDate(k0))/864e5),x0=Math.max(1,cx(Math.max(0,ix(HL.a)))-6),x1=Math.min(319,cx(Math.min(29,ix(HL.b)))+6);if(ix(HL.b)>=0&&ix(HL.a)<=29)g+='<rect class="band" x="'+x0.toFixed(1)+'" y="8" width="'+(x1-x0).toFixed(1)+'" height="95" rx="6" fill="rgba(255,31,143,.16)" stroke="var(--pink)" stroke-width="2" pointer-events="none"/>';}
+  $('#golf').setAttribute('viewBox','0 0 320 122');$('#g30a').parentNode.hidden=true;
+  $('#golf').innerHTML=g;$('#g30a').textContent=fmt(addDays(t,-29),{day:'numeric',month:'short'});
+  $('#dzAvg').textContent=P.length?'gemiddeld '+Math.round(som/P.length*100)+'%':'';
+  /* per oefening */
+  const ks=[];for(let i=13;i>=0;i--)ks.push(addDays(t,-i));
+  $('#pe').innerHTML=ORDER.map(id=>EX[id-1]).map(e=>{let n=0;const dots=ks.map(k=>{let c='';
+      if(k>=s.st){if(exDone(k,e)){c='on';n++;}else if(e.freq==='Om de dag'&&exDone(addDays(k,-1),e))c='rest';else c=k===t?'open':'miss';}
+      return '<i class="pd '+c+(HL?(inHL(k)?' hl':' dim'):'')+'"></i>';}).join('');
+    return '<div class="per"><span class="pic">'+(typeof thumbSVG==='function'?thumbSVG(e):'')+'</span><span class="mid"><em>'+e.short+'</em><span class="dots2">'+dots+'</span></span><b class="'+(n?'some':'')+'">'+n+'</b></div>';}).join('');
+  /* hiaten */
+  const sh={day:'numeric',month:'short'};
+  $('#gpN').textContent=s.gaps.length?s.gaps.length+(s.gaps.length===1?' hiaat':' hiaten'):'';
+  $('#gp').innerHTML=s.gaps.length?s.gaps.slice(0,5).map(x=>'<button data-a="'+x.from+'" data-b="'+x.to+'" aria-pressed="'+(!!HL&&HL.a===x.from&&HL.b===x.to)+'"><b>'+x.n+'<small>'+(x.n===1?'dag':'dagen')+'</small></b><span>'+(x.n===1?fmt(x.from,sh):fmt(x.from,sh)+' tot '+fmt(x.to,sh))+'</span><i aria-hidden="true">&rsaquo;</i></button>').join(''):'<p>'+(s.total<=1?'Je begint vandaag. Sla je een dag over, dan zie je dat hier.':'Geen enkel hiaat sinds je begon.')+'</p>';
+  const B=$('#hlBox');B.hidden=!HL;
+  if(HL){let v=0,n=0;for(let k=HL.a;k<=HL.b&&k<=t;k=addDays(k,1))if(k>=s.st){n++;if(frac(k)===1)v++;}
+    const dg=daily(HL.a);$('#hlTxt').textContent=HL.a===HL.b?fmt(HL.a,{weekday:'long',day:'numeric',month:'long'})+': '+dg.filter(e=>exDone(HL.a,e)).length+' van '+dg.length+' gedaan':fmt(HL.a,sh)+' tot '+fmt(HL.b,sh)+': '+v+' van '+n+(n===1?' dag vol':' dagen vol');}
+}
+/* Slim doorklikken: tik op een hiaat, een week of een dag in de ring en die periode licht overal op */
+let HL=null;const inHL=k=>!!HL&&k>=HL.a&&k<=HL.b;
+function setHL(a,b,scroll){HL=HL&&HL.a===a&&HL.b===b?null:{a,b};renderDash(stats());if(HL&&scroll)$('#hlBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}
+$('#paneDash').addEventListener('click',ev=>{
+  const g=ev.target.closest('#gp button,#wk2 button');if(g){setHL(g.dataset.a,g.dataset.b,!!g.closest('#gp'));return;}
+  const c=ev.target.closest('#golf [data-k]');if(c){if(c.dataset.k>=stats().st)setHL(c.dataset.k,c.dataset.k,false);return;}
+  const r=ev.target.closest('#wkring [data-k]');if(r){if(r.dataset.k<=today())setHL(r.dataset.k,r.dataset.k,false);return;}
+  if(ev.target.closest('#hlX')){HL=null;renderDash(stats());return;}
+  if(ev.target.closest('#hlCal')&&HL){const d=toDate(HL.a);pane='cal';sel=HL.a;calY=d.getFullYear();calM=d.getMonth();renderHome();$('#prog').scrollIntoView({block:'start'});}
+});
+{const oud=renderProg;renderProg=function(s){oud(s);renderDash(s);};}
 addEventListener('hashchange',route);route();initCloud();
 /* Oefkine is een gewone pagina: een vroegere offline-werker van precies deze map wordt opgeruimd, niets anders */
 (function(){let top=false;try{top=window.top===window.self;}catch(e){}
