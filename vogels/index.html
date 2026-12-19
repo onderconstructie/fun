@@ -22,7 +22,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #5B2A9E;outline-
 #app{position:relative;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #tuin{position:relative;flex:1;overflow:hidden}
 #tuin>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#decor,#leven,#vogels{will-change:transform}#leven{pointer-events:none}
+#achter,#hoog,#decor,#leven,#vogels{will-change:transform}#decor,#leven,#vogels{pointer-events:none}
+/* van achter naar voor: lucht en huizen, hoge vliegers, wilg en tuin, vogels in de tuin */
 #nacht{position:absolute;inset:0;background:linear-gradient(#0E1A4A,#14265C 55%,#101C3F);opacity:0;transition:opacity 2.2s;pointer-events:none}
 #maan{opacity:0;transition:opacity 2.2s;pointer-events:none}
 .nacht #nacht{opacity:.66}.nacht #maan{opacity:1}
@@ -85,7 +86,7 @@ nav::before{content:"";position:absolute;left:0;right:0;top:9px;border-top:2px s
 @keyframes rook{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.75}100%{opacity:0;transform:translate(30px,-34px) scale(2.5)}}
 .damp path{opacity:0;animation:damp 5s ease-in-out infinite}.damp path:nth-child(2){animation-delay:-1.7s}.damp path:nth-child(3){animation-delay:-3.3s}
 @keyframes damp{0%{opacity:0;transform:translateY(8px)}40%{opacity:.55}100%{opacity:0;transform:translateY(-16px)}}
-#muurknop{fill:transparent;cursor:pointer;outline:none}#muurknop:hover,#muurknop:focus-visible{stroke:var(--geel);stroke-width:5}
+#muurknop{pointer-events:auto;fill:transparent;cursor:pointer;outline:none}#muurknop:hover,#muurknop:focus-visible{stroke:var(--geel);stroke-width:5}
 /* fiche */
 .blad{position:absolute;z-index:6;background:var(--paper);border:3px solid var(--ink);display:flex;flex-direction:column;overflow:hidden;transition:transform .42s cubic-bezier(.2,.85,.25,1),visibility .42s;visibility:hidden}
 .blad.open{visibility:visible;transform:none!important}
@@ -139,6 +140,8 @@ dl{margin:16px 0 0}dt{font:700 25px/1 var(--hand);margin-top:14px}dd{margin:2px 
 <body>
 <div id="app">
  <main id="tuin">
+  <svg id="achter" aria-hidden="true"></svg>
+  <svg id="hoog" role="group" aria-label="Vogels hoog in de lucht"></svg>
   <svg id="decor"></svg>
   <svg id="leven" aria-hidden="true"></svg>
   <svg id="vogels" role="group" aria-label="Vogels in de tuin"></svg>

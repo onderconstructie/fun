@@ -40,6 +40,7 @@ function bouwTuin(W,S,sz,gezien){
  /* metalen schouw */
  const sx=breed?W*.735:W*.745,st0=breed?Math.max(S*.19,hy-hh*2):hy-hh*2;
  leven.push(wi||he?`<g class="rook" transform="translate(${f1(sx)} ${f1(st0)}) scale(${f1(u)})"><circle r="6" fill="#fff"/><circle r="6" fill="#fff"/><circle r="6" fill="#fff"/></g>`:'');add(`<path d="M${f1(sx-14*u)},${f1(hy)} V${f1(st0+hh*.5)} M${f1(sx-14*u)},${f1(hy-hh)} L${f1(sx)},${f1(hy-hh*1.2)}" stroke="#8C9299" stroke-width="${lw(1.8)}" fill="none"/><rect x="${f1(sx-4*u)}" y="${f1(st0)}" width="${f1(8*u)}" height="${f1(hy-st0)}" fill="#C9CFD4" stroke="#4B4A52" stroke-width="${lw(1.6)}"/><path d="M${f1(sx-8*u)},${f1(st0)} h${f1(16*u)}" stroke="#4B4A52" stroke-width="${lw(3.4)}" stroke-linecap="round"/>`);
+ const grens=o.length; // alles hiervoor ligt achter de hoge vliegers, alles hierna ervoor
  /* grote wilg bij de buren, links achteraan */
  const wx=breed?W*.335:W*.27, wb=Yb-1.2*sb, wt=breed?S*.03:S*.175, wh=wb-wt, ww=breed?W*.19:W*.36, wilgplek=[];let stamplek=null;
  {let best=9;const tak=[[],[],[],[],[]],blad=[];const R=dobbel(21);
@@ -129,6 +130,12 @@ function bouwTuin(W,S,sz,gezien){
   for(let i=0;i<n;i++){const h1=H*(i+.06)/n,h2=H*(i+.92)/n,o2=.018;add(poly([p(a-o2,t2,h1),p(b+.0,t2,h1),p(b+.0,t2,h2),p(a-o2,t2,h2)],hout[i%2],ink,1.9));const [q1,r1]=pt(a+.05+(i*37%20)/100,t2,(h1+h2)/2);add(lijn(`M${f1(q1)},${f1(r1)}h${f1(k*.34)}`,'#7C5F40',1.1))}
   for(const x of[a+.03,b-.04]){const [X,Z]=pt(x,t2);for(let i=0;i<n;i++)add(`<circle cx="${f1(X)}" cy="${f1(Z-H*(i+.49)/n*s(t2))}" r="${f1(1.5*u)}" fill="${ink}"/>`)}
   if(wi||he)leven.push(`<g class="damp" transform="translate(${f1(m)} ${f1(y3-k*.3)}) scale(${f1(u*(breed?1.1:.75))})">${[-9,2,12].map(x=>`<path d="M${x},0 q-6,-8 0,-16 q6,-8 0,-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>`)}
+ /* houtwal van dode takken voor de compostbak, half zo hoog als de bak */
+ {const R=dobbel(91),a=.5,b=.965,t=.405,H=.4,k=s(t),[x1,y1]=pt(a,t),[x2]=pt(b,t),br=x2-x1,kl=wi?['#8D735A','#A88D70','#74604C']:['#95704A','#B48C60','#785839'],paal=q=>{const X=x1+br*q,w=k*.032;return `<path d="M${f1(X-w)},${f1(y1+k*.03)}V${f1(y1-k*H*1.12)}L${f1(X)},${f1(y1-k*H*1.2)}L${f1(X+w)},${f1(y1-k*H*1.12)}V${f1(y1+k*.03)}Z" fill="#B99B74" stroke="${ink}" stroke-width="${lw(1.6)}" stroke-linejoin="round"/>`};
+  add(`<ellipse cx="${f1(x1+br/2)}" cy="${f1(y1+k*.02)}" rx="${f1(br*.54)}" ry="${f1(k*.06)}" fill="${P.gras3}"/>`+paal(.2)+paal(.8));
+  const n=7;for(let i=0;i<n;i++)for(let j=0;j<3;j++){const y=y1-k*H*(i+.35)/n,l=br*(.4+R()*.16),x=x1+br*(j/3)-br*.05+R()*br*.06,h=(R()-.5)*k*.07,d=`M${f1(x)},${f1(y)}q${f1(l*.5)},${f1(h-k*.02)} ${f1(Math.min(l,x2+br*.04-x))},${f1(h)}`,w=(breed?5.6:4)*(.75+R()*.5);add(lijn(d,ink,w+2.4)+lijn(d,kl[(i+j*2)%3],w))}
+  const tw=[];for(let i=0;i<7;i++){const x=x1+br*(.06+.88*R()),y=y1-k*H*(.55+R()*.4),z=R()<.5?-1:1;tw.push(`M${f1(x)},${f1(y)}l${f1(z*k*(.05+R()*.06))},${f1(-k*(.06+R()*.07))}`)}add(lijn(tw.join(''),ink,breed?3.4:2.6)+lijn(tw.join(''),kl[1],breed?1.5:1.1));
+  add(paal(.04)+paal(.5)+paal(.96))}
  /* piepklein vijgenboompje */
  {const t=.27,[X,Z]=pt(-.72,t),k=s(t),H=k*.5;add(lijn(`M${f1(X)},${f1(Z)}L${f1(X)},${f1(Z-H)}M${f1(X)},${f1(Z-H*.45)}l${f1(-k*.13)},${f1(-k*.15)}M${f1(X)},${f1(Z-H*.6)}l${f1(k*.13)},${f1(-k*.13)}`,ink,breed?6:4.4)+lijn(`M${f1(X)},${f1(Z)}L${f1(X)},${f1(Z-H)}M${f1(X)},${f1(Z-H*.45)}l${f1(-k*.13)},${f1(-k*.15)}M${f1(X)},${f1(Z-H*.6)}l${f1(k*.13)},${f1(-k*.13)}`,'#B3A48C',breed?3:2.2));
   const blad=(x,y,g,a)=>`<path transform="translate(${f1(x)} ${f1(y)}) rotate(${a}) scale(${f1(g)})" d="M0,0 C-3,-1 -8,1 -9,-4 C-9,-7 -5,-7 -4,-8 C-7,-11 -7,-16 -4,-16 C-2,-16 -2,-13 -1.6,-12 C-2,-17 -1.6,-21 0,-21 C1.6,-21 2,-17 1.6,-12 C2,-13 2,-16 4,-16 C7,-16 7,-11 4,-8 C5,-7 9,-7 9,-4 C8,1 3,-1 0,0Z" fill="${le?'#8CC957':zo?'#4E9340':'#C9B04A'}" stroke="${ink}" stroke-width="${f1(lw(1.6)/g)}" stroke-linejoin="round"/>`,g=k*.0125*(le?.75:1);
@@ -150,7 +157,7 @@ function bouwTuin(W,S,sz,gezien){
  /* geel bloeiende plant */
  if(zo||he){add(pol(-.3,.6,.6,10,['#5F8A3A','#7FA84A'],.2,90,.4));const R=dobbel(8),[X,Z]=pt(-.3,.6,.55),k=s(.6);for(let i=0;i<16;i++)add(`<circle cx="${f1(X+(R()-.5)*k*.46)}" cy="${f1(Z+(R()-.5)*k*.24)}" r="${f1(k*.034)}" fill="#F7C61E" stroke="#A87A10" stroke-width="${lw(.8)}"/>`)}
  /* netels rechts */
- {const R=dobbel(17);for(const [x,t] of[[.8,.4],[.68,.47],[.86,.52],[.74,.58]]){const k=s(t);if(wi){add(pol(x,t,.6,7,['#8A6F4E','#A58C66'],.4,Math.round(x*100),.25));continue}
+ {const R=dobbel(17);for(const [x,t] of[[.93,.46],[.9,.53],[.94,.6],[.84,.63]]){const k=s(t);if(wi){add(pol(x,t,.6,7,['#8A6F4E','#A58C66'],.4,Math.round(x*100),.25));continue}
    for(let i=0;i<5;i++){const [X,Z]=pt(x+(R()-.5)*.16,t),l=k*(.62+R()*.36)*(le?.75:1),a=(R()-.5)*.24,c=he?'#8E9A44':i%2?'#4C8A3C':'#3C7833';let d='';for(let j=1;j<6;j++){const q=j/6,g=k*.17*(1.15-q*.7),x1=X+a*l*q,y1=Z-l*q;d+=`M${f1(x1)},${f1(y1)}q${f1(-g*.5)},${f1(-g*.5)} ${f1(-g)},${f1(g*.1)}q${f1(g*.5)},${f1(g*.25)} ${f1(g)},${f1(-g*.1)}q${f1(g*.5)},${f1(-g*.5)} ${f1(g)},${f1(g*.1)}q${f1(-g*.5)},${f1(g*.25)} ${f1(-g)},${f1(-g*.1)}Z`}
     add(lijn(`M${f1(X)},${f1(Z)}L${f1(X+a*l)},${f1(Z-l)}`,'#2F5A28',2)+`<path d="${d}" fill="${c}" stroke="#23401C" stroke-width="${lw(1)}" stroke-linejoin="round"/>`)}}}
  bek2(.72,.71,1,29);
@@ -178,7 +185,7 @@ function bouwTuin(W,S,sz,gezien){
  for(const t of[.06,.2,.36,.52])z('schutL',-1,t,1.88);
  for(const t of[.1,.24,.4,.55])z('schutR',1,t,1.88);
  for(const x of[-.8,-.45,-.1,.25])z('muur',x,0,2.52,.95);
- z('kast',.6,.03,1.93,.95);z('kast',.82,.03,1.91,.95);z('compost',.62,.35,.8);z('compost',.84,.35,.8);hazel.forEach(b=>plek.push({soort:'hazelaar',x:b[0],y:b[1],d:.85,t:.11}));
+ z('kast',.6,.03,1.93,.95);z('kast',.82,.03,1.91,.95);z('houtwal',.6,.405,.44);z('houtwal',.86,.405,.44);z('compost',.62,.35,.8);z('compost',.84,.35,.8);hazel.forEach(b=>plek.push({soort:'hazelaar',x:b[0],y:b[1],d:.85,t:.11}));
  z('laag',-.55,.34);z('laag',.56,.5);z('laag',.5,.6);z('laag',-.16,.66);
  z('terras',-.5,.12,.16,.95);z('terras',-.05,.13,.16,.95);
  plek.push({soort:'vijver',x:vijver[0]+s(.74)*.4,y:vijver[1]+1,d:1,t:.74});
@@ -189,7 +196,7 @@ function bouwTuin(W,S,sz,gezien){
  [3,9,15].forEach(i=>huis[i]&&plek.push({soort:'huisje',x:huis[i][0],y:huis[i][1]-sb*.3,d:.8,t:0}));
  if(he){const R=dobbel(77);leven.push(`<g class="val">${Array.from({length:9},(_,i)=>{const x=W*(.06+.5*R()),y=S*(.25+R()*.25),g=5*u;return `<g transform="translate(${f1(x)} ${f1(y)})"><path style="--d:${f1(7+R()*6)}s;--w:${f1(-R()*12)}s;--h:${f1(S*.8-y)}px" d="M${-g},0Q0,${-g} ${g},0Q0,${g} ${-g},0Z" fill="${i%3?'#E0B44A':'#C9693A'}" stroke="#6B4A20" stroke-width="1"/></g>`}).join('')}</g>`)}
  const mx=breed?44:34;
- return{leven:leven.join(''),svg:o.join(''),plek:plek.filter(q=>q.x>mx&&q.x<W-mx),muur:{x:ml[0],y:muurT,w:(mr[0]-ml[0])*.7,h:2.2*sb},u,breed,top:wt,dak:hy-hh};
+ return{leven:leven.join(''),achter:o.slice(0,grens).join(''),svg:o.slice(grens).join(''),plek:plek.filter(q=>q.x>mx&&q.x<W-mx),muur:{x:ml[0],y:muurT,w:(mr[0]-ml[0])*.7,h:2.2*sb},u,breed,top:wt,dak:hy-hh};
 }
 /* zonsopgang en -ondergang */
 function zonuren(d){const rad=Math.PI/180,n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-1+.5),

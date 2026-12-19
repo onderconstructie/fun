@@ -128,12 +128,12 @@ const VOGELS=[
  herken:'Wit met zwarte slagpennen, rode snavel en rode poten. Hij vliegt met gestrekte hals, een reiger trekt zijn hals in.',
  waar:'Broedt vooral rond Planckendael in Muizen, het Zwin en Damme. De kolonie van Planckendael telt zo\u2019n 200 vogels.',
  leuk:'In september vertrekt het grootste deel naar het zuiden, maar enkele tientallen blijven gewoon in Planckendael. De eerste trekkers zijn in januari al terug.'},
-{id:'koperwiek',n:'Koperwiek',la:'Turdus iliacus',cm:'ongeveer 21 cm',L:21,kleur:'#B8CDE0',m:[2,2,2,1,0,0,0,0,0,2,2,2],
- eet:'Bessen, wormen en afgevallen fruit.',
- tuin:'Dol op valappels. Komt vooral naar de tuin als het buiten de stad vriest of de bessen daar op zijn.',
- herken:'Als een lijster, maar met een lichte wenkbrauw en een roestrode flank.',
- waar:'Broedt in Noord-Europa. Van oktober tot begin april trekt hij door Vlaanderen of blijft hij overwinteren.',
- leuk:'Trekt ook \u2019s nachts over, in grote aantallen tegelijk.'}
+{id:'zanglijster',n:'Zanglijster',ook:'de lijster van tuin en park',la:'Turdus philomelos',cm:'20 tot 23 cm',L:22,kleur:'#B8CDE0',m:[1,1,2,2,2,2,2,1,1,2,1,1],
+ eet:'Regenwormen, insecten en slakken. Ook bessen en afgevallen appels.',
+ tuin:'Rent en hipt over het gras, maar blijft schuw. Bij onraad duikt hij weg in dichte struiken.',
+ herken:'Bruin van boven, licht van onder, met donkere vlekjes als pijlpunten. Hij zingt elk deuntje een paar keer na elkaar.',
+ waar:'Broedt in heel Vlaanderen, in tuinen, parken en bossen. In de winter zie je hem weinig: in januari 2025 zat hij in 3 op de 100 getelde tuinen. Begin deze eeuw waren dat er nog 20.',
+ leuk:'Slaat slakkenhuisjes stuk op een vaste steen. Die plek heet zijn smidse.'}
 ];
 const V=Object.fromEntries(VOGELS.map(v=>[v.id,v]));
 
@@ -207,8 +207,10 @@ function soort(id,maand){
    wo:PP('M14,-49 Q2,-52 -8,-46 L-18,-30 L-4,-27 Q12,-34 14,-49Z','#fff')+LL('M-24,-29 L-30,-21 M-34,-25 L-40,-19','#fff',4)};
  case'tjiftjaf':return{v:'mees',c:'#E4DFBE',w:'#86875A',wl:'#55562F',st:[34,11,26,'#7B7C50'],b:['mees',11,3,'#3A342C'],p:'#2E2A28',
    vl:PP('M40,-86 L-16,-84 L-50,-18 L-18,-26 L8,-46 L34,-54 L44,-62Z','#9A9B69')+LL('M32,-65 Q14,-67 0,-62','#EFE9C6',4)+LL('M34,-57 L8,-58','#5C5C3C',3)};
- case'koperwiek':return{v:'lijster',c:'#F6EBD4',w:'#8A6A4C',wl:'#553C26',st:[42,14,24,'#7A5C40'],b:['lijster',16,4.8,'#4A3A2C'],p:'#C08F72',
-   vl:PP('M46,-74 L26,-88 L4,-80 L-50,-30 L-18,-28 L14,-52 L44,-64Z','#86674A')+LL('M40,-74 Q24,-77 8,-69','#F8EBCB',5.5)+PP('M14,-32 Q-10,-28 -24,-14 L-8,-8 Q10,-12 18,-24Z','#C8502B')+LL('M36,-48 L34,-43 M28,-46 L26,-40 M34,-34 L31,-29 M26,-30 L23,-25 M20,-22 L17,-17 M38,-38 L36,-34 M10,-14 L6,-11','#5A4230',3.6)};
+ case'zanglijster':return{v:'lijster',c:'#FBF3E0',w:'#97714A',wl:'#664729',st:[40,14,24,'#8A6642'],b:['lijster',16,4.8,'#5A4632'],p:'#D3A083',
+   vl:PP('M50,-60 Q30,-56 18,-36 L22,-22 L50,-34Z','#F3DDB0')+PP('M48,-70 L26,-90 L4,-80 L-50,-30 L-18,-28 L14,-52 Q28,-62 48,-64Z','#97714A')
+    +[[35,-48],[28,-43],[37,-39],[30,-34],[22,-35],[34,-27],[26,-26],[18,-25],[27,-18],[19,-16],[10,-18],[11,-11],[2,-14],[-6,-11]].map(([x,y])=>PP(`M${x},${y-3.6}L${x+2.9},${y+2.4}L${x-2.9},${y+2.4}Z`,'#4A3422')).join(''),
+   wo:LL('M4,-44 L-6,-40 M0,-35 L-10,-31','#E2BE8A',3.4)+LL('M-16,-32 L-38,-22 M-14,-26 L-32,-20','#664729',3)};
  }
 }
 let uid=0;

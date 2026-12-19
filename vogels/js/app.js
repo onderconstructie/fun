@@ -18,7 +18,7 @@ async function stuur(dag){if(!db)return;if(bezig[dag]){bezig[dag]=2;return}bezig
  const n=bezig[dag];bezig[dag]=0;if(n===2)stuur(dag)}
 (async()=>{try{if(!window.claude||!claude.use)return;const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;
  const p='data/users/'+id,snap=await d.collection(p).get();db=d;pad=p;const daar=new Set();
- snap.docs.forEach(x=>{const q=x.data();if(!q||!/^\d{4}-\d\d-\d\d$/.test(q.dag))return;daar.add(q.dag);if(geraakt.has(q.dag))return;const v={};for(const k in q.vogels||{})if(V[k]&&q.vogels[k]>0)v[k]=Math.min(99,q.vogels[k]|0);log[q.dag]=v});
+ snap.docs.forEach(x=>{const q=x.data();if(!q||!/^\d{4}-\d\d-\d\d$/.test(q.dag))return;daar.add(q.dag);if(geraakt.has(q.dag))return;const v={};for(const k in q.vogels||{})if(q.vogels[k]>0)v[k]=Math.min(99,q.vogels[k]|0);log[q.dag]=v});
  if(!(snap.metadata&&snap.metadata.fromCache))Object.keys(log).forEach(k=>{if(!daar.has(k)||geraakt.has(k))stuur(k)});
  lokaal();ververs();if(open&&fiche.classList.contains('open'))toonTel()}catch(e){}})();
 const vandaag=id=>(log[dagId()]||{})[id]||0;
@@ -28,19 +28,19 @@ function zet(id,n){n=Math.max(0,Math.min(99,n));const d=dagId();log[d]=log[d]||{
 
 /* ---------- decor ---------- */
 let T,W,S;
-const decor=$('decor'),laag=$('vogels'),root=$('app');
+const achter=$('achter'),hoog=$('hoog'),decor=$('decor'),laag=$('vogels'),root=$('app');
 function bouw(){const r=$('tuin').getBoundingClientRect();W=Math.round(r.width);S=Math.round(r.height);if(W<50||S<50)return;
- T=bouwTuin(W,S,sz,gezien);decor.setAttribute('viewBox',`0 0 ${W} ${S}`);decor.innerHTML=T.svg;$('leven').setAttribute('viewBox',`0 0 ${W} ${S}`);$('leven').innerHTML=T.leven;laag.setAttribute('viewBox',`0 0 ${W} ${S}`);
+ T=bouwTuin(W,S,sz,gezien);decor.setAttribute('viewBox',`0 0 ${W} ${S}`);decor.innerHTML=T.svg;for(const a of[achter,hoog])a.setAttribute('viewBox',`0 0 ${W} ${S}`);achter.innerHTML=T.achter;$('leven').setAttribute('viewBox',`0 0 ${W} ${S}`);$('leven').innerHTML=T.leven;laag.setAttribute('viewBox',`0 0 ${W} ${S}`);
  const z=zonuren(new Date()),f=Math.max(.08,Math.min(.92,(Date.now()-z.op)/(z.onder-z.op))),q=donker()?.35:f,h=Math.sin(q*Math.PI)*({winter:.4,lente:.75,zomer:1,herfst:.65}[sz]);
- decor.querySelector('#zon').setAttribute('transform',T.breed?`translate(${W*(.07+.5*q)} ${S*(.26-.17*h)})`:`translate(${W*(.6+.3*q)} ${S*(.235-.06*h)})`);
+ achter.querySelector('#zon').setAttribute('transform',T.breed?`translate(${W*(.07+.5*q)} ${S*(.26-.17*h)})`:`translate(${W*(.6+.3*q)} ${S*(.235-.06*h)})`);
  const m=$('maan');m.setAttribute('viewBox',`0 0 ${W} ${S}`);const R=dobbel(4);let st='';for(let i=0;i<46;i++)st+=`<circle cx="${f1(R()*W)}" cy="${f1(R()*T.dak*.96)}" r="${f1(.8+R()*1.3)}" fill="#fff" opacity="${f1(.4+R()*.6)}"/>`;
  const mx=T.breed?W*.525:W*.84,my=T.breed?S*.1:S*.175,mr=T.breed?26:22;m.innerHTML=st+`<circle cx="${mx}" cy="${my}" r="${mr}" fill="#FFF6D2"/><circle cx="${mx-mr*.3}" cy="${my-mr*.15}" r="${mr*.2}" fill="#E6DBAF"/><circle cx="${mx+mr*.34}" cy="${my+mr*.3}" r="${mr*.14}" fill="#E6DBAF"/>`;
  document.documentElement.style.background=SEIZOEN[sz].lucht[0];document.querySelector('meta[name=theme-color]').content=SEIZOEN[sz].lucht[0]}
 const donker=()=>{const z=zonuren(new Date()),t=Date.now();return t<z.op-18e5||t>+z.onder+18e5};
 
 /* ---------- vogels die leven ---------- */
-const MAAT={merel:1,koolmees:.8,pimpelmees:.73,houtduif:1.25,tortel:1.08,spreeuw:.92,ekster:1.1,kraai:1.32,kauw:1.1,huismus:.82,heggenmus:.79,winterkoning:.68,roodborst:.8,vink:.82,staartmees:.68,gaai:1.12,specht:.92,tjiftjaf:.7,gierzwaluw:.8,koperwiek:.92,meeuw:.66,ooievaar:.88};
-const WOONT={merel:['gras','compost','gras'],koolmees:['boom','huisje','wilg','hazelaar'],pimpelmees:['boom','wilg','huisje','hazelaar'],houtduif:['schutL','gras','schutR'],tortel:['muur','schutR','schutL'],spreeuw:['gras','kast','gras'],ekster:['gras','muur','wilg'],kraai:['wilg','gras'],kauw:['muur','wilg'],huismus:['lavendel','schutR','laag','schutL'],heggenmus:['laag','gras'],winterkoning:['compost','laag','kast'],roodborst:['vijver','laag','terras','compost'],vink:['gras','terras','boom'],staartmees:['wilg','boom','hazelaar'],gaai:['gras','schutL','wilg'],specht:['stam'],tjiftjaf:['wilg','boom','hazelaar'],koperwiek:['gras','compost']};
+const MAAT={merel:1,koolmees:.8,pimpelmees:.73,houtduif:1.25,tortel:1.08,spreeuw:.92,ekster:1.1,kraai:1.32,kauw:1.1,huismus:.82,heggenmus:.79,winterkoning:.68,roodborst:.8,vink:.82,staartmees:.68,gaai:1.12,specht:.92,tjiftjaf:.7,gierzwaluw:.8,zanglijster:.95,meeuw:.66,ooievaar:.88};
+const WOONT={merel:['gras','compost','gras'],koolmees:['boom','huisje','wilg','hazelaar'],pimpelmees:['boom','wilg','huisje','hazelaar'],houtduif:['schutL','gras','schutR'],tortel:['muur','schutR','schutL'],spreeuw:['gras','kast','gras'],ekster:['gras','muur','wilg'],kraai:['wilg','gras'],kauw:['muur','wilg'],huismus:['lavendel','schutR','laag','schutL'],heggenmus:['laag','gras'],winterkoning:['houtwal','compost','laag','kast'],roodborst:['vijver','houtwal','laag','terras','compost'],vink:['gras','terras','boom'],staartmees:['wilg','boom','hazelaar'],gaai:['gras','schutL','wilg'],specht:['stam'],tjiftjaf:['wilg','boom','hazelaar'],zanglijster:['gras','laag','houtwal']};
 const GROND=['gras','terras','laag','compost'],SLAAP=['wilg','hazelaar','boom','huisje','muur','kast','schutL','schutR','stam','lavendel'];
 const toeval=a=>a[Math.floor(Math.random()*a.length)],tss=(a,b)=>a+Math.random()*(b-a);
 let B=[],rij=[],volgt=0,over=4200,eersteKeer=1;
@@ -55,22 +55,22 @@ function maak(id){const g=document.createElementNS('http://www.w3.org/2000/svg',
  const b={id,el:g,k:g.querySelector('.k'),m:k,x:0,y:0,d:1,kijk:Math.random()<.5?-1:1,rot:0,t:0,wacht:tss(600,2600),plek:null,stand:'zit'};
  g.style.setProperty('--f',(.11+.12*MAAT[id]).toFixed(2)+'s');
  g.addEventListener('click',()=>toon(id,b));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toon(id,b)}});
- laag.appendChild(g);B.push(b);return b}
+ (LUCHT[id]?hoog:laag).appendChild(g);B.push(b);return b}
 const teken1=b=>{b.el.setAttribute('transform',`translate(${f1(b.x)} ${f1(b.y)})`);const k=b.m*b.d;b.k.setAttribute('transform',`scale(${(k*b.kijk).toFixed(3)} ${k.toFixed(3)}) rotate(${f1(b.rot)})`)};
 const kl=(b,s)=>{b.stand=s;b.el.setAttribute('class','vogel '+s+(LUCHT[b.id]?' '+LUCHT[b.id]:''))};
 function zit(b,p){b.plek=p;b.x=p.x;b.y=p.y;b.d=p.d;b.rot=0;if(p.stam!=null&&p.soort==='stam'){b.kijk=1;b.rot=-66+p.stam}kl(b,nacht?'slaap':'zit');b.wacht=tss(500,1800);volgorde();teken1(b)}
-function volgorde(){[...B].sort((a,b)=>(a.stand==='vliegt')-(b.stand==='vliegt')||a.y-b.y).forEach((b,i)=>{if(laag.children[i]!==b.el&&document.activeElement!==b.el)laag.insertBefore(b.el,laag.children[i]||null)})}
+function volgorde(){B.filter(b=>!LUCHT[b.id]).sort((a,b)=>(a.stand==='vliegt')-(b.stand==='vliegt')||a.y-b.y).forEach((b,i)=>{if(laag.children[i]!==b.el&&document.activeElement!==b.el)laag.insertBefore(b.el,laag.children[i]||null)})}
 function vlieg(b,x,y,d,na,boog=1){if(RM){na();return}const ax=b.x,ay=b.y,ds=Math.hypot(x-ax,y-ay);b.plek=null;b.kijk=x>=ax?1:-1;kl(b,'vliegt');
  b.vl={ax,ay,x,y,ad:b.d,d,cx:(ax+x)/2,cy:Math.max(ruim(b.id),Math.min(ay,y)-(boog?ds*.22*boog+14:0)),t:0,T:Math.max(650,ds*(T.breed?2.1:3.4)*(b.sn||1)),na};teken1(b);volgorde()}
 const boven=()=>{const h=document.querySelector('header').getBoundingClientRect(),t=$('tuin').getBoundingClientRect();return h.height&&h.top<t.top+t.height/2?h.bottom-t.top:0};
-const ruim=id=>{const h=boven();return h?h+(id==='ooievaar'?150:132)*MAAT[id]*basis()*.95+14:40};
+const ruim=id=>{const h=boven();return h?h+(id==='ooievaar'?150:132)*MAAT[id]*basis()*.95+14:LUCHT[id]?Math.max(40,175*MAAT[id]*basis()*.8+6):40};
 const weg=b=>{b.el.remove();B=B.filter(q=>q!==b)};
 function kom(id,direct){const p=nacht?kies(id,null,SLAAP)||ergens():kies(id);if(!p)return null;const b=maak(id);if(direct||RM){zit(b,p);return b}
  b.d=.8;b.plek=p;const l=Math.random()<.5;b.x=l?-70:W+70;b.y=Math.max(ruim(id),tss(S*.12,S*.4));vlieg(b,p.x,p.y,p.d,()=>zit(b,p));b.plek=p;return b}
 function ga(b){vlieg(b,b.x<W/2?-110:W+110,Math.max(ruim(b.id),tss(S*.02,S*.3)),.8,()=>weg(b))}
 const hoeveel=()=>T.breed?10:8;
 /* de gewoonste Vlaamse tuinvogels komen het vaakst, naar de top 10 van het Vogelweekend */
-const VAAK={huismus:4,koolmees:4,vink:3,pimpelmees:3.5,houtduif:3,kauw:2.5,merel:4,tortel:2.5,ekster:2.5,spreeuw:2.5,roodborst:3.5,winterkoning:1.6,heggenmus:1.6},ZELDEN={koperwiek:.08,gaai:.5,specht:.5,staartmees:.6};
+const VAAK={huismus:4,koolmees:4,vink:3,pimpelmees:3.5,houtduif:3,kauw:2.5,merel:4,tortel:2.5,ekster:2.5,spreeuw:2.5,roodborst:3.5,winterkoning:1.6,heggenmus:1.6},ZELDEN={zanglijster:.5,gaai:.5,specht:.5,staartmees:.6};
 const loten=a=>a.map(i=>[Math.pow(Math.random(),1/(VAAK[i]||1)),i]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
 function schud(){const z=new Set(B.map(b=>b.id));rij=loten(hier().filter(i=>!z.has(i)&&(!ZELDEN[i]||Math.random()<ZELDEN[i]))).reverse()}
 function bevolk(){B.forEach(b=>b.el.remove());B=[];const er=hier(),eerst=[...new Set(['merel','koolmees','huismus','roodborst',...loten(er.filter(i=>!ZELDEN[i]))])];
@@ -141,17 +141,19 @@ function sluit(){fiche.classList.remove('open');open=null;vast=null;if(terug&&te
 const HK=['#F2B630','#E5573F','#4C9BD6','#6DB35A','#F4EBD8','#E98AA4','#8C6BC0'];
 function huisje(v,i){const g=gezien(v.id),c=HK[(i*3+(i>6)+(i>13))%7],gz=LUCHT[v.id],mees=gz?null:VORM[soort(v.id,maand()).v].oog;
  return `<svg viewBox="0 0 100 112" aria-hidden="true"><path d="M16,40V106H84V40L50,10Z" fill="${c}" stroke="#161616" stroke-width="4" stroke-linejoin="round"/><path d="M16,84H84" stroke="#161616" stroke-width="2" opacity=".25"/><clipPath id="h${i}"><path d="M0,0H100V66a27,25 0 0 1 -23,-5 A27,27 0 0 1 23,61 Z M23,60a27,27 0 0 0 54,0a27,27 0 0 0 -54,0"/></clipPath><circle cx="50" cy="60" r="26" fill="${g?'#3A2C22':'#2A211B'}" stroke="#161616" stroke-width="4"/>${g?`<clipPath id="r${i}"><circle cx="50" cy="60" r="24"/></clipPath><g clip-path="url(#r${i})"><g style="--rand:transparent" class="${gz?'':'zit'}" transform="translate(${v.id==='ooievaar'?-8:v.id==='meeuw'?16:gz?12:50-mees[0]*.74} ${v.id==='ooievaar'?104:v.id==='meeuw'?97:gz?107:58-(mees[1]-13)*.74}) scale(${v.id==='ooievaar'?.95:v.id==='meeuw'?.86:gz?1.12:.74})">${teken(v.id,maand())}</g></g><circle cx="50" cy="60" r="26" fill="none" stroke="#161616" stroke-width="4"/>`:''}<path d="M6,42L50,6L94,42" fill="none" stroke="#161616" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M6,42L50,6L94,42" fill="none" stroke="#7A5A40" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
-const zin=d=>Object.entries(d).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${V[k].n.toLowerCase()}`).join(', ');
+/* een geschrapte soort kan nog in oude tellingen zitten: bewaren, niet tonen */
+const ken=d=>Object.entries(d||{}).filter(([k])=>V[k]);
+const zin=d=>ken(d).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${V[k].n.toLowerCase()}`).join(', ');
 const datum=k=>{const [j,m,d]=k.split('-').map(Number);return k===dagId()?'vandaag':`${d} ${MND[m-1]}${j!==nu.getFullYear()?' '+j:''}`};
-function vulMuur(){const n=VOGELS.filter(v=>gezien(v.id)).length,dg=Object.keys(log).filter(k=>Object.keys(log[k]).length).sort().reverse(),tot=Object.values(log[dagId()]||{}).reduce((a,b)=>a+b,0);
+function vulMuur(){const n=VOGELS.filter(v=>gezien(v.id)).length,dg=Object.keys(log).filter(k=>ken(log[k]).length).sort().reverse(),tot=ken(log[dagId()]).reduce((a,b)=>a+b[1],0);
  $('muurIn').innerHTML=`<div class="bord"><button class="sluit" aria-label="Sluit">${kruis}</button><h2>${n?`${n} van ${VOGELS.length} huisjes bewoond`:'Je muur staat nog leeg'}</h2><p>${n?'Elke soort die je in het echt ziet, trekt in. Tik op een huisje voor de fiche.':'Zie je een vogel in je echte tuin? Tik op zijn huisje en schuif een kraal. Dan trekt hij in.'}</p></div>
  <div class="huizen">${VOGELS.map((v,i)=>{const t=vandaag(v.id),weg=!v.m[maandNu],k=weg?[1,2,3,4,5,6,7,8,9,10,11].map(j=>(maandNu+j)%12).find(j=>v.m[j]):0;return `<button class="huis" data-id="${v.id}" aria-label="${v.n}${gezien(v.id)?', gezien':', nog niet gezien'}">${t?`<em>${t}</em>`:''}${huisje(v,i)}<span>${v.n}${weg?`<small>komt in ${MND[k]}</small>`:''}</span></button>`}).join('')}</div>
  <div class="bord"><h2 style="font-size:26px">Telboek</h2>${dg.length?`<ul class="dagboek">${dg.slice(0,21).map(k=>`<li><b>${datum(k)}</b>${zin(log[k])}</li>`).join('')}</ul>`:'<p>Hier komt wat je per dag telt.</p>'}${tot?`<div class="rijtje"><button class="knop" id="kopie">Kopieer vandaag</button></div>`:''}
  <p class="klein">Tel hoeveel je er tegelijk ziet. Zo tel je dezelfde merel geen twee keer.</p>
  ${db?'':'<p class="klein">Je tellingen blijven op dit toestel. Wis je de gegevens van je browser, dan zijn ze weg.</p>'}
- <p class="klein">Belangrijkste bronnen: <a href="https://www.vlaanderen.be/inbo/rapporten/abv-trends-2007-2025/soort/houtduif.html" target="_blank" rel="noopener">INBO, broedvogeltrends</a>, <a href="https://www.vogelbescherming.nl/docs/4a343241-0a30-400e-867f-c7621f396f66.pdf" target="_blank" rel="noopener">Vogelbescherming</a>, <a href="https://www.ivn.nl/app/uploads/sites/200/2022/10/vawa_vogels_tuinvogelperikelen.pdf" target="_blank" rel="noopener">IVN, tuinvogels</a>, <a href="https://www.zooplanckendael.be/files/preview/ooievaar-1-79f6717b06.pdf" target="_blank" rel="noopener">ZOO Planckendael</a> en <a href="https://www.vrt.be/vrtnws/nl/2026/01/26/vogeltelweekend-natuurpunt-resultaten/" target="_blank" rel="noopener">VRT, Vogeltelweekend 2026</a>.</p></div>`;
+ <p class="klein">Belangrijkste bronnen: <a href="https://www.vlaanderen.be/inbo/rapporten/abv-trends-2007-2025/soort/houtduif.html" target="_blank" rel="noopener">INBO, broedvogeltrends</a>, <a href="https://www.vogelbescherming.nl/docs/4a343241-0a30-400e-867f-c7621f396f66.pdf" target="_blank" rel="noopener">Vogelbescherming</a>, <a href="https://www.ivn.nl/app/uploads/sites/200/2022/10/vawa_vogels_tuinvogelperikelen.pdf" target="_blank" rel="noopener">IVN, tuinvogels</a>, <a href="https://www.zooplanckendael.be/files/preview/ooievaar-1-79f6717b06.pdf" target="_blank" rel="noopener">ZOO Planckendael</a>, <a href="https://www.natuurpunt.be/system/files/publications/2025-03/HetGroteVogelweekend_Rapport_2025.pdf" target="_blank" rel="noopener">Natuurpunt, Vogelweekend 2025</a> en <a href="https://www.vrt.be/vrtnws/nl/2026/01/26/vogeltelweekend-natuurpunt-resultaten/" target="_blank" rel="noopener">VRT, Vogeltelweekend 2026</a>.</p></div>`;
  $('muurIn').querySelector('.sluit').onclick=sluitMuur;$('muurIn').querySelectorAll('.huis').forEach(h=>h.onclick=()=>toon(h.dataset.id));
- if($('kopie'))$('kopie').onclick=async e=>{const t=`Vogels in mijn tuin, ${nu.getDate()} ${MND[nu.getMonth()]} ${nu.getFullYear()}\n`+Object.entries(log[dagId()]).map(([k,n])=>`${n} x ${V[k].n}`).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Gekopieerd'}catch(_){e.target.textContent='Kopiëren lukt hier niet'}}}
+ if($('kopie'))$('kopie').onclick=async e=>{const t=`Vogels in mijn tuin, ${nu.getDate()} ${MND[nu.getMonth()]} ${nu.getFullYear()}\n`+ken(log[dagId()]).map(([k,n])=>`${n} x ${V[k].n}`).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Gekopieerd'}catch(_){e.target.textContent='Kopiëren lukt hier niet'}}}
 function toonMuur(){fiche.classList.remove('open');open=null;vulMuur();muur.classList.add('open');$('muurIn').scrollTop=0;$('muurIn').focus({preventScroll:true})}
 function sluitMuur(){muur.classList.remove('open')}
 let stand=-1;
