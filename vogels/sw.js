@@ -1,6 +1,6 @@
 // Offline support: network-first (always fresh when online), cache fallback.
 // Same approach as Bellenplop.
-const CACHE = 'vogels-v2';
+const CACHE = 'vogels-v3';
 const ASSETS = [
   './',
   'fonts/bricolage.woff2',
