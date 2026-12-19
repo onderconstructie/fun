@@ -27,7 +27,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #5B2A9E;outline-
 #maan{opacity:0;transition:opacity 2.2s;pointer-events:none}
 .nacht #nacht{opacity:.66}.nacht #maan{opacity:1}
 .raam{transition:fill 1.5s}.nacht .raam.aan{fill:#FFD34D}
-header{position:absolute;left:max(16px,env(safe-area-inset-left));top:14px;pointer-events:none;transition:color 2s}
+header{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));pointer-events:none;transition:color 2s}
 .nacht header{color:#fff}
 h1{font:800 clamp(40px,11.6vw,60px)/.9 var(--kop);letter-spacing:-.04em;margin:0}
 header p{font:700 25px/1 var(--hand);margin:7px 0 0}
@@ -45,6 +45,11 @@ nav::before{content:"";position:absolute;left:0;right:0;top:9px;border-top:2px s
 #knMuur{flex:1 1 200px;max-width:300px;justify-content:center}
 #knNacht{width:48px;padding:0;justify-content:center;flex:none}
 @media(min-aspect-ratio:21/20){nav{padding-top:18px}}
+@media(min-aspect-ratio:21/20) and (min-width:900px) and (min-height:481px){
+ header,.nacht header{right:auto;top:auto;left:24px;bottom:calc(15px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:baseline;gap:16px;text-align:left;color:var(--ink)}
+ header h1{font-size:36px;line-height:1.2}header p{margin:0;font-size:25px}
+ nav{justify-content:flex-end;padding-right:24px}.sz{flex:0 1 340px}#knMuur{flex:0 1 220px}}
+@media(min-width:900px) and (max-width:1120px) and (min-aspect-ratio:21/20){header p{display:none}}
 /* vogels in beeld */
 .vogel{cursor:pointer;outline:none}
 .vogel:focus-visible .raak{stroke:#5B2A9E;stroke-width:4}
@@ -57,6 +62,9 @@ nav::before{content:"";position:absolute;left:0;right:0;top:9px;border-top:2px s
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.62)}}
 .sikkel .vl{animation:sik 1.5s ease-in-out infinite alternate!important;transform-origin:0 -40px!important}
 @keyframes sik{0%,55%{transform:scaleY(.92)}62%,74%,86%{transform:scaleY(.55)}68%,80%,100%{transform:scaleY(1)}}
+.traag .vl{animation:sik2 1.1s ease-in-out infinite alternate!important}.zweef .vl{animation:sik3 2.8s ease-in-out infinite alternate!important}
+@keyframes sik2{from{transform:scaleY(1)}to{transform:scaleY(.58)}}
+@keyframes sik3{0%,60%{transform:scaleY(1)}80%{transform:scaleY(.72)}100%{transform:scaleY(.98)}}
 .lijf{transform-origin:0 -22px}
 .zit .lijf{animation:adem 2.6s ease-in-out infinite}
 @keyframes adem{50%{transform:scale(1.015,1.03)}}
@@ -136,11 +144,11 @@ dl{margin:16px 0 0}dt{font:700 25px/1 var(--hand);margin-top:14px}dd{margin:2px 
   <svg id="vogels" role="group" aria-label="Vogels in de tuin"></svg>
   <div id="nacht"></div>
   <svg id="maan" aria-hidden="true"></svg>
-  <header><h1>Wie zit daar?</h1><p id="dag">tik op een vogel</p></header>
  </main>
+ <header><h1>Wie zit daar?</h1><p id="dag">tik op een vogel</p></header>
  <nav aria-label="Vensterbank">
   <div class="sz" id="sz" role="group" aria-label="Seizoen"><button data-s="winter">Winter</button><button data-s="lente">Lente</button><button data-s="zomer">Zomer</button><button data-s="herfst">Herfst</button></div>
-  <button class="knop" id="knMuur"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8M5.5 9.5V21h13V9.5"/><circle cx="12" cy="14" r="2.6"/></svg><span id="stand">0 van 20 gezien</span></button>
+  <button class="knop" id="knMuur"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8M5.5 9.5V21h13V9.5"/><circle cx="12" cy="14" r="2.6"/></svg><span id="stand">0 van 22 gezien</span></button>
   <button class="knop licht" id="knNacht" aria-label="Maak het nacht"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="icNacht" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
  </nav>
  <section id="fiche" class="blad" role="dialog" aria-label="Vogelfiche"><div class="rol" id="ficheIn" tabindex="-1"></div></section>

@@ -77,8 +77,8 @@ function bouwTuin(W,S,sz,gezien){
  {const a=[p(-.99,.01),p(.26,.01),p(.3,.17),p(-.99,.17)],h=.16;add(poly([p(-.99,.17,h),p(.3,.17,h),p(.3,.17),p(-.99,.17)],wi?'#7C6552':'#9A714F'));
   add(poly([p(-.99,.01,h),p(.26,.01,h),p(.3,.17,h),p(-.99,.17,h)],wi?'#A38B74':'#C79A6E'));let d='';for(let i=1;i<6;i++)d+=`M${p(-.99,.01+.16*i/6,h)} L${p(.26+.04*i/6,.01+.16*i/6,h)}`;add(lijn(d,wi?'#7C6552':'#9A714F',1.3));}
  /* vogelhuisjes: een per soort, met een kopje als je hem gezien hebt */
- const huis=[];{const links=-.93,rechts=.36,k=[7,7,6],kl=['#F2B630','#E5573F','#4C9BD6','#6DB35A','#F4EBD8','#E98AA4','#8C6BC0'];let i=0;
-  k.forEach((n,rij)=>{for(let j=0;j<n;j++,i++){const v=VOGELS[i];if(!v)break;const x=links+(rechts-links)*((j+(rij===2?1:.5))/7),h=2.12-rij*.66+(i*13%5-2)*.035,[X,Z]=pt(x,0,h),g=sb*.2,c=kl[(i*3+rij)%7];huis.push([X,Z]);
+ const huis=[];{const links=-.93,rechts=.36,k=[8,7,7],kl=['#F2B630','#E5573F','#4C9BD6','#6DB35A','#F4EBD8','#E98AA4','#8C6BC0'];let i=0;
+  k.forEach((n,rij)=>{for(let j=0;j<n;j++,i++){const v=VOGELS[i];if(!v)break;const x=links+(rechts-links)*((j+.5)/n),h=2.12-rij*.66+(i*13%5-2)*.035,[X,Z]=pt(x,0,h),g=sb*.185,c=kl[(i*3+rij)%7];huis.push([X,Z]);
    add(`<path d="M${f1(X-g)},${f1(Z-g*.7)} V${f1(Z+g*1.1)} H${f1(X+g)} V${f1(Z-g*.7)} L${f1(X)},${f1(Z-g*1.5)}Z" fill="${c}" stroke="${ink}" stroke-width="${lw(1.7)}" stroke-linejoin="round"/><path d="M${f1(X-g*1.35)},${f1(Z-g*.5)} L${f1(X)},${f1(Z-g*1.6)} L${f1(X+g*1.35)},${f1(Z-g*.5)}" fill="none" stroke="${ink}" stroke-width="${lw(3)}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${f1(X)}" cy="${f1(Z+g*.1)}" r="${f1(g*.5)}" fill="${gezien(v.id)?'#FFF3B0':'#2A211B'}" ${gezien(v.id)?`stroke="${ink}" stroke-width="${lw(1.3)}"`:''}/>${gezien(v.id)?`<circle cx="${f1(X)}" cy="${f1(Z+g*.16)}" r="${f1(g*.27)}" fill="${ink}"/>`:''}`)}})}
  /* wilde wingerd over muur en huisjes: groen, vuurrood of kale ranken; de vliegopeningen blijven vrij */
  {const R=dobbel(5),c=le?['#86BF4E','#A9D86C','#6DA63F']:zo?['#4A943B','#76BC4E','#39782F']:['#C4342B','#E4572E','#9E2430'],ra=[],fijn=[],bl=[[],[],[]],g0=sb*.2;

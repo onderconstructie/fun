@@ -1,7 +1,7 @@
 {
   "name": "Wie zit daar?",
   "short_name": "Wie zit daar?",
-  "description": "Een getekende tuin met twintig Vlaamse tuinvogels. Tik op een vogel voor zijn fiche en tel wat je zelf ziet.",
+  "description": "Een getekende tuin met de bekendste Vlaamse tuinvogels. Tik op een vogel voor zijn fiche en tel wat je zelf ziet.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
