@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="claude:search" content="Een oefenapp voor de smartphone met acht oefeningen tegen lage rugpijn. Het startscherm toont de oefening die nu aan de beurt is en knoppen naar de oefeningen, de spieren en de voortgang. Op een romp van voor en van achter tik je een spier aan om de bijhorende oefeningen te zien; de voortgang heeft een dashboard met kalender, reeksen en hiaten. Elke oefening heeft een bewegend, neutraal getekend figuurtje, stappen, sets en een timer. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
+<meta name="claude:search" content="Een oefenapp voor de smartphone met tien oefeningen tegen lage rugpijn. Het startscherm toont de oefening die nu aan de beurt is en knoppen naar de oefeningen, de spieren en de voortgang. Op een romp van voor en van achter tik je een spier aan om de bijhorende oefeningen te zien; de voortgang heeft een dashboard met kalender, reeksen en hiaten. Elke oefening heeft een bewegend, neutraal getekend figuurtje, stappen, sets en een timer. Zwarte opmaak met fel roze accenten. Ook te omschrijven als thuisoefenprogramma, oefenschema of streak-tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -452,6 +452,14 @@ const K_TOPL={head:[196,74],neck:[186,82],shN:[180,98],shF:[170,78],mid:[146,100
 const K_MAT='<rect x="60" y="14" width="206" height="172" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="68" y="30">van bovenaf gezien</text>';
 const ZWL={head:[214,96],neck:[200,98],shN:[186,116],shF:[184,84],mid:[152,98],hipN:[118,108],hipF:[120,86],elN:[202,124],haN:[218,128],elF:[200,76],haF:[216,72],knN:[132,84],anN:[92,108],toN:[78,112],knF:[134,62],anF:[92,88],toF:[78,90],tw:34};
 const LU2=P(LU,{knF:[130,150],anF:[88,154],toF:[98,167]});
+const ZH=P(QT,{knN:[114,151],knF:[120,151],hipN:[114,110],hipF:[118,109],anN:[74,150],anF:[80,150],mid:[147,105]});
+const CU0={head:[50,150],neck:[66,155],shN:[80,157],shF:[80,155],mid:[115,158],hipN:[150,158],hipF:[150,156],elN:[108,147],haN:[138,139],elF:[110,145],haF:[140,137],knN:[188,118],anN:[222,160],toN:[238,164],knF:[193,117],anF:[227,160],toF:[243,164],tw:22};
+const CU1=P(CU0,{head:[78,102],neck:[87,116],shN:[97,129],shF:[98,127],mid:[123,150],elN:[129,123],haN:[161,117],elF:[131,121],haF:[163,115]});
+const TS0={head:[150,116],neck:[150,116],shN:[150,150],shF:[150,82],mid:[150,116],hipN:[150,122],hipF:[150,110],elN:[174,152],haN:[184,120],elF:[174,80],haF:[184,112],knN:[150,122],anN:[150,122],toN:[150,122],knF:[150,110],anF:[150,110],toF:[150,110],tw:34};
+const TS1=P(TS0,{elN:[190,136],haN:[228,118],elF:[190,96],haF:[228,114]});
+const SB=P(ST,{mid:[112,36],knN:[118,117],knF:[122,117],elN:[130,14],haN:[156,8],elF:[132,14],haF:[158,8]});
+const DEUR='<rect x="60" y="14" width="206" height="172" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/><text x="68" y="30">van bovenaf gezien</text><path d="M80 52H214" stroke="var(--far)" stroke-width="6" stroke-linecap="round"/><text x="84" y="70">deur</text><circle cx="184" cy="52" r="5" fill="var(--pink)"/>';
+const band=x=>'<path d="M184 54L'+x+' 112" stroke="var(--pink)" stroke-width="3.5" stroke-linecap="round"/>';
 const EX=[
 {id:1,anat:{cam:[205, 1.45, 128],view:'rug',hot:['es','mf','gm'],box:[30,62,150,170],lvl:'d',labels:[['lange rugspieren',33,84,'start',70,87,96,100],['diepe rugspieren',173,118,'end',136,121,117,134],['bilspieren',173,226,'end',158,218,146,192]],txt:'Bij het kantelen naar hol werken je rugspieren, bij het kantelen naar bol je buik- en bilspieren. Een meting op handen en knieën toont dat de stand van je bekken bepaalt welke van die spieren werken, maar ze gebeurde bij een andere oefening.',src:[['PubMed 20103401','https://pubmed.ncbi.nlm.nih.gov/20103401/'],['PubMed 28289581','https://pubmed.ncbi.nlm.nih.gov/28289581/']]},dose:[['2','sets'],['20','herhalingen']],name:'Bekkenkanteling op handen en knieën',short:'Bekken',freq:'Elke dag',sets:2,chips:['2 × 20 herhalingen'],vb:'0 62 320 118',props:FLOOR,thumb:1,
  frames:[{p:P(Q,{mid:[132,112]}),label:'Start: handen onder schouders, knieën onder heupen, kin in'},
@@ -479,13 +487,15 @@ const EX=[
   {p:SIT,label:'Terug inzakken, kin naar je borst'}],
  steps:['Ga op een stoel of kruk zitten.','Houd je handen samen achter je rug. Laat je onderrug inzakken en je kin naar je borst gaan.','Strek één been, til tegelijk je hoofd op en trek je romp wat rechter.','Laat je hoofd weer naar voren zakken en til daarbij je voet op.','Herhaal.'],
  tip:'Blijf binnen je pijngrens.'},
-{id:5,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'In deze houding, met je knieën van de grond, spande de buikwand het sterkst aan van vijf gemeten houdingen. Je buikspieren houden je romp stil. Voor de variant met je knieën zijdelings is geen meting gevonden. Bij draaien van de romp werken vooral de schuine buikspieren, maar dat is staand gemeten.',src:[['PubMed 35998419','https://pubmed.ncbi.nlm.nih.gov/35998419/'],['PMC9551037','https://pmc.ncbi.nlm.nih.gov/articles/PMC9551037'],['PMC4793016','https://pmc.ncbi.nlm.nih.gov/articles/PMC4793016/']]},dose:[['2','sets'],['5','herhalingen'],['10','seconden vasthouden']],name:'Knieën zwevend',short:'Zweven',freq:'Om de dag',sets:2,chips:['2 × 5 herhalingen','10 seconden vasthouden'],vb:'0 62 320 118',props:FLOOR,thumb:1,hold:10,reps:5,repNames:['Recht','Recht','Recht','Knieën naar links','Knieën naar rechts'],repF:[1,1,1,2,3],
+{id:5,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'In deze houding, met je knieën van de grond, spande de buikwand het sterkst aan van vijf gemeten houdingen. Je buikspieren houden je romp stil. Voor de varianten met je knieën zijdelings of één been naar achter is geen meting gevonden. Bij draaien van de romp werken vooral de schuine buikspieren, maar dat is staand gemeten.',src:[['PubMed 35998419','https://pubmed.ncbi.nlm.nih.gov/35998419/'],['PMC9551037','https://pmc.ncbi.nlm.nih.gov/articles/PMC9551037'],['PMC4793016','https://pmc.ncbi.nlm.nih.gov/articles/PMC4793016/']]},dose:[['2','sets'],['5','herhalingen'],['10','seconden vasthouden']],name:'Knieën zwevend',short:'Zweven',freq:'Om de dag',sets:2,chips:['2 × 5 herhalingen','10 seconden vasthouden'],vb:'0 62 320 118',props:FLOOR,thumb:1,hold:10,reps:5,repNames:['Recht','Knieën naar links','Knieën naar rechts','Eén been naar achter','Andere been naar achter'],repF:[1,2,3,4,5],
  frames:[{p:QT,label:'Start: rug vlak, tenen op de vloer'},
   {p:P(QT,{knN:[114,151],knF:[120,151],hipN:[114,110],hipF:[118,109],anN:[74,150],anF:[80,150],mid:[147,105]}),label:'Knieën 3 cm omhoog en 10 seconden blijven',extra:'<path d="M140 154V169" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><text x="146" y="166" style="fill:var(--ink)">3 cm</text>',hot:['legN','legF'],hold:2600},
-  {p:ZWL,vb:'50 6 226 188',props:K_MAT,label:'Vierde keer: knieën zijdelings naar links, nog altijd van de grond',extra:arrow('M170 84Q176 66 166 50'),hot:['legN','legF'],hold:2200},
-  {p:mirror(ZWL),vb:'50 6 226 188',props:K_MAT,label:'Vijfde keer: knieën zijdelings naar rechts, nog altijd van de grond',extra:arrow('M170 116Q176 134 166 150'),hot:['legN','legF'],hold:2200}],
- steps:['Kom op handen en knieën: handen onder je schouders, knieën onder je heupen.','Maak je rug vlak, als een tafelblad.','Zet je tenen op de vloer.','Til je knieën 3 centimeter op en blijf 10 seconden zo. Doe dat 3 keer.','Bij de laatste 2 keer draai je je knieën zijdelings: één keer naar links, één keer naar rechts. Ook dan 10 seconden.'],
- let:'Je knieën raken de grond niet, ook niet bij het draaien.'},
+  {p:ZWL,vb:'50 6 226 188',props:K_MAT,label:'Tweede keer: knieën zijdelings naar links, nog altijd van de grond',extra:arrow('M170 84Q176 66 166 50'),hot:['legN','legF'],hold:2200},
+  {p:mirror(ZWL),vb:'50 6 226 188',props:K_MAT,label:'Derde keer: knieën zijdelings naar rechts, nog altijd van de grond',extra:arrow('M170 116Q176 134 166 150'),hot:['legN','legF'],hold:2200},
+  {p:P(ZH,{knN:[72,114],anN:[30,118],toN:[22,130]}),label:'Vierde keer: één been naar achter, voet van de grond',hot:['legN'],hold:2200},
+  {p:P(ZH,{knF:[78,113],anF:[36,117],toF:[28,129]}),label:'Vijfde keer: het andere been naar achter',hot:['legF'],hold:2200}],
+ steps:['Kom op handen en knieën: handen onder je schouders, knieën onder je heupen.','Maak je rug vlak, als een tafelblad.','Zet je tenen op de vloer.','Til je knieën 3 centimeter op en blijf 10 seconden zo.','De tweede en derde keer draai je je knieën zijdelings: één keer naar links, één keer naar rechts.','De vierde en vijfde keer steek je één been naar achter, eerst het ene, dan het andere. Je voet komt niet op de grond.','Elke keer blijf je 10 seconden.'],
+ let:'Je knieën raken de grond niet, en het been dat naar achter gaat ook niet.'},
 {id:6,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'Je rechte en schuine buikspieren werken even hard om je bekken stil te houden. In een studie werkten ze sterker wanneer armen en benen samen bewegen dan bij alleen armen of alleen benen. Of gekruist anders werkt dan dezelfde kant, is daarin niet gemeten.',src:[['PubMed 11689975','https://pubmed.ncbi.nlm.nih.gov/11689975/'],['Phys Ther Rehabil Sci 2017','https://doi.org/10.14474/ptrs.2017.6.1.1']]},dose:[['2','sets'],['10','per kant']],name:'Deadbug',short:'Deadbug',freq:'Om de dag',sets:2,chips:['2 × 10 per kant'],vb:'0 72 320 108',props:FLOOR.replace(/170\.5/g,'165'),thumb:1,
  frames:[{p:DB0,label:'Start: op je rug, benen op 90°, armen naar het plafond'},
   {p:P(DB0,{elN:[47,148],haN:[15,146],knF:[194,146],anF:[237,137],toF:[240,122]}),label:'Rechterarm en linkerbeen zakken, voet van de grond',hot:['armN','legF'],hold:1500},
@@ -506,9 +516,22 @@ const EX=[
   {p:K_TOPL,vb:'50 6 226 188',props:K_MAT,label:'Schuin naar links vooruit, 10 seconden',extra:arrow('M252 96Q256 76 246 60'),hot:['armN','armF','torso'],hold:2000},
   {p:mirror(K_TOPL),vb:'50 6 226 188',props:K_MAT,label:'Schuin naar rechts vooruit, 10 seconden',extra:arrow('M252 104Q256 124 246 140'),hot:['armN','armF','torso'],hold:2000}],
  steps:['Ga op je knieën zitten, met je zitvlak naar je hielen.','Buig helemaal voorover en schuif je handen ver naar voren over de grond. Je gezicht wijst naar de grond.','Maak je rug zo lang mogelijk en blijf 10 seconden zo.','Schuif je handen schuin naar links vooruit en blijf weer 10 seconden.','Doe hetzelfde schuin naar rechts vooruit.','Dat is één ronde. Doe er twee.'],
- let:'Je zitvlak blijft laag. Het gaat om de strek in je rug.'}
+ let:'Je zitvlak blijft laag. Het gaat om de strek in je rug.'},
+{id:9,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ra','ob'],box:[30,50,150,170],lvl:'s',labels:[['rechte buikspier',173,60,'end',148,63,113,84],['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'Bij het oprollen werkt vooral je rechte buikspier. In een meting haalde die ongeveer een vijfde van haar maximale activiteit, de schuine buikspieren veel minder.',src:[['PubMed 10842409','https://pubmed.ncbi.nlm.nih.gov/10842409/'],['PMC155519','https://pmc.ncbi.nlm.nih.gov/articles/PMC155519']]},dose:[['2','sets'],['10','herhalingen']],name:'Oprollen op je rug',short:'Oprollen',freq:'Om de dag',sets:2,chips:['2 × 10 herhalingen'],vb:'0 72 320 108',props:FLOOR.replace(/170\.5/g,'165'),thumb:1,
+ frames:[{p:CU0,label:'Start: op je rug, knieën gebogen, handen richting knieën'},
+  {p:CU1,label:'Zacht oprollen: hoofd en schouders komen los',extra:arrow('M52 142Q48 116 60 100'),hot:['torso','head'],hold:1500},
+  {p:CU0,label:'Even zacht weer terug'}],
+ steps:['Lig op je rug met je knieën gebogen en je voeten plat op de grond.','Strek je armen in de richting van je knieën.','Rol je hoofd en je schouders zacht omhoog. Je handen schuiven naar je knieën.','Rol even zacht terug tot je weer ligt.'],
+ let:'Zacht omhoog en zacht terug. Geen ruk.'},
+{id:10,anat:{cam:[25, 1.45, 122],view:'buik',hot:['ob'],box:[30,50,150,170],lvl:'d',labels:[['schuine buikspieren',33,212,'start',62,204,76,152]],txt:'De rekker trekt je romp opzij en je schuine buikspieren houden dat tegen. Voor deze oefening is geen gepubliceerde spiermeting gevonden. Dit steunt op een congresverslag en op een meting bij draaien tegen een rekker.',src:[['Congresverslag 2021','https://digitalcommons.wku.edu/ijesab/vol8/iss9/12'],['PMC4628648','https://pmc.ncbi.nlm.nih.gov/articles/PMC4628648/']]},dose:[['2','sets'],['10','per kant']],name:'Rekker wegduwen naast de deur',short:'Rekker',freq:'Elke dag',since:'2026-12-24',sets:2,chips:['2 × 10 per kant'],vb:'50 6 226 188',props:DEUR,thumb:1,
+ frames:[{p:TS0,label:'Start: zijdelings naast de deur, rekker voor je borst',extra:band(184)},
+  {p:TS1,label:'Handen recht voor je uit duwen',extra:band(228)+arrow('M200 164H232'),hold:1500},
+  {p:TS0,label:'Terug naar je borst. Zo 10 keer, dan wisselen van kant',extra:band(184)},
+  {p:SB,vb:'40 -42 240 222',props:FLOOR,label:'Van opzij: licht door je benen, bekken wat naar voren',hot:['legN','legF'],hold:2200}],
+ steps:['Leg een knoop in de rekker en klem die tussen een gesloten deur.','Ga zijdelings naast de deur staan en neem de rekker met twee handen vast voor je borst.','Zak licht door je benen en breng je bekken wat naar voren.','Duw je handen recht voor je uit en breng ze terug naar je borst. Doe dat 10 keer.','Draai je om, zodat de deur aan je andere kant staat, en doe het nog 10 keer.'],
+ let:'Je romp draait niet mee met de rekker.'}
 ];
-const ALT=[5,6,7];
+const ALT=EX.filter(e=>e.freq!=='Elke dag').map(e=>e.id);
 /* Volgorde bij doorbladeren: eerst alle dagelijkse oefeningen, dan die om de dag */
 const ORDER=EX.filter(e=>e.freq==='Elke dag').concat(EX.filter(e=>e.freq!=='Elke dag')).map(e=>e.id);
 const daily=k=>EX.filter(e=>e.freq==='Elke dag'&&(!e.since||k>=e.since));
@@ -885,7 +908,7 @@ let view='home';
 function rerender(){if(view==='ex'){if(!T)renderTrack();}else renderHome();}
 function route(){
   closePop();
-  const m=/^#oefening-([1-8])$/.exec(location.hash);view=m?'ex':'home';
+  const m=/^#oefening-([1-9]|10)$/.exec(location.hash);view=m?'ex':'home';
   if(!m){const h=location.hash.slice(1);sub=['oefeningen','spieren','voortgang'].includes(h)?h:'';open=sub==='voortgang';lastHome=sub?'#'+sub:'#vandaag';}
   $('#home').hidden=!!m;$('#ex').hidden=!m;$('#exbar').hidden=!m;
   if(m)showEx(+m[1]);else{stopAnim();stopTimer();renderHome();}
